@@ -4,7 +4,7 @@ const PUBLIC_KEY = "sb_publishable_-G67yTfIxDqLaLJS5XFgTA_e8ADvn3h";
 const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/editor-desk`;
 const supabase = createClient(SUPABASE_URL, PUBLIC_KEY);
 const $ = id => document.getElementById(id);
-let availableStories = [], editorStories = [], selectedDay = 1;
+let availableStories = [], editorStories = [], selectedDay = 1, currentReadingStory = null;
 let editorToken = sessionStorage.getItem("editor-session") || "";
 const pad = n => String(n).padStart(2, "0");
 const dateLabel = v => new Intl.DateTimeFormat("es-ES", {dateStyle:"long",timeStyle:"short"}).format(new Date(v));
@@ -12,6 +12,7 @@ const toLocalInput = v => { if(!v)return ""; const d=new Date(v); return `${d.ge
 function showModal(id){$(id).classList.remove("hidden");document.body.style.overflow="hidden";}
 function hideModal(id){$(id).classList.add("hidden");if($("story-modal").classList.contains("hidden")&&$("editor-modal").classList.contains("hidden"))document.body.style.overflow="";}
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>hideModal(b.dataset.close)));
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.close==="reader-preview-modal")hideModal("reader-preview-modal");}));
 document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)hideModal(m.id);}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideModal("story-modal");hideModal("editor-modal");}});
 
@@ -114,9 +115,9 @@ function safeStoryHtml(raw){
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-async function openStory(story){
-  const {error}=await supabase.from("story_openings").insert({day_number:story.day_number});
-  if(error)console.warn("No se pudo registrar la apertura:",error.message);
+async function openStory(story, recordOpening=true){
+  currentReadingStory=story;
+  if(recordOpening){const {error}=await supabase.from("story_openings").insert({day_number:story.day_number});if(error)console.warn("No se pudo registrar la apertura:",error.message);}
   $("story-day").textContent=`Puerta ${pad(story.day_number)} · ${story.act||"Un relato"}`;
   $("story-title").textContent=story.title;$("story-act").textContent="";
   const copy=$("story-copy");copy.innerHTML=safeStoryHtml(story.body||"Esta puerta ya está abierta, pero Mehmed todavía no ha terminado de copiar su historia.");
@@ -129,6 +130,12 @@ async function openStory(story){
     wrap.classList.remove("hidden");panel.classList.add("hidden");panel.textContent=previous.synopsis;
     toggle.textContent=`☷ Sinopsis del día ${previous.day_number}`;toggle.setAttribute("aria-expanded","false");
   }else{wrap.classList.add("hidden");panel.classList.add("hidden");panel.textContent="";}
+  const ordered=availableStories.filter(s=>s.body&&s.title).sort((a,b)=>a.day_number-b.day_number);
+  const index=ordered.findIndex(s=>s.day_number===story.day_number);
+  const prev=index>0?ordered[index-1]:null,next=index>=0&&index<ordered.length-1?ordered[index+1]:null;
+  $("story-prev").disabled=!prev;$("story-next").disabled=!next;
+  $("story-prev").onclick=()=>{if(prev)openStory(prev,false);};
+  $("story-next").onclick=()=>{if(next)openStory(next,false);};
   showModal("story-modal");
 }
 $("previous-synopsis-toggle").addEventListener("click",()=>{
@@ -214,6 +221,17 @@ $("format-block").addEventListener("change",e=>{
  $("edit-body").focus();
  document.execCommand("formatBlock",false,e.target.value);
 });
+$("reader-preview-button").addEventListener("click",()=>{
+  const title=$("edit-title").value.trim()||"Una historia de Mehmed";
+  $("preview-day").textContent=`Puerta ${pad(selectedDay)}`;
+  $("reader-preview-title").textContent=title;
+  $("preview-act").textContent=$("edit-act").value.trim();
+  const copy=$("preview-copy");copy.innerHTML=safeStoryHtml($("edit-body").innerHTML||"<p>El relato aparecerá aquí cuando comiences a escribirlo…</p>");
+  const imageUrl=$("edit-image").value.trim();
+  if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="Ilustración del relato";img.loading="lazy";copy.prepend(img);}
+  showModal("reader-preview-modal");
+});
+
 $("story-form").addEventListener("submit",async e=>{
   e.preventDefault();$("save-status").textContent="Guardando…";
   try{

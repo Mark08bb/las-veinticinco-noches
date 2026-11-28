@@ -46,6 +46,8 @@
 
 <div class="modal-backdrop hidden" id="story-modal" role="dialog" aria-modal="true" aria-labelledby="story-title">
   <article class="story-sheet">
+    <button class="story-nav story-nav-prev" id="story-prev" type="button" aria-label="Relato anterior" title="Relato anterior">‹</button>
+    <button class="story-nav story-nav-next" id="story-next" type="button" aria-label="Relato siguiente" title="Relato siguiente">›</button>
     <button class="modal-close" type="button" data-close="story-modal" aria-label="Cerrar">×</button>
     <p class="story-day" id="story-day"></p><h2 id="story-title"></h2><p class="story-act" id="story-act"></p>
     <div class="previous-synopsis-wrap hidden" id="previous-synopsis-wrap">
@@ -113,12 +115,20 @@
           <div class="publishing-box"><div class="form-grid"><label>Fecha y hora de apertura<input id="edit-opens" type="datetime-local"></label>
           <label class="check-label"><input id="edit-published" type="checkbox"> Publicar cuando llegue la fecha indicada</label></div>
           <p>Puedes guardar cualquier historia como borrador. Solo será visible cuando esté publicada y haya llegado su fecha de apertura.</p></div>
-          <button class="gold-button" type="submit">Guardar cambios <span>❧</span></button><p id="save-status" class="save-status" role="status"></p>
+          <div class="editor-form-actions"><button id="reader-preview-button" class="quiet-button" type="button">◉ Previsualizar como lectora</button><button class="gold-button" type="submit">Guardar cambios <span>❧</span></button></div><p id="save-status" class="save-status" role="status"></p>
         </form>
         <section id="openings-panel" class="openings-panel hidden"><h3>Registro de aperturas</h3><p>Solo se conserva el número de puerta y el momento de apertura.</p><div id="openings-list"></div></section>
       </section>
     </div>
   </section>
+</div>
+
+<div class="modal-backdrop reader-preview-backdrop hidden" id="reader-preview-modal" role="dialog" aria-modal="true" aria-labelledby="reader-preview-title">
+  <article class="story-sheet reader-preview-sheet">
+    <button class="modal-close" type="button" data-close="reader-preview-modal" aria-label="Cerrar">×</button>
+    <p class="story-day" id="preview-day"></p><h2 id="reader-preview-title"></h2><p class="story-act" id="preview-act"></p>
+    <div class="story-divider">❧</div><div class="story-copy" id="preview-copy"></div><p class="story-endmark">✦</p>
+  </article>
 </div>
 <script type="module" src="./app.js"></script>
 </body></html>
