@@ -8,7 +8,20 @@ let availableStories = [], editorStories = [], selectedDay = 1, currentReadingSt
 let editorToken = sessionStorage.getItem("editor-session") || "";
 const pad = n => String(n).padStart(2, "0");
 const dateLabel = v => new Intl.DateTimeFormat("es-ES", {dateStyle:"long",timeStyle:"short"}).format(new Date(v));
-const toLocalInput = v => { if(!v)return ""; const d=new Date(v); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const toLocalInput = v => {
+ if(!v)return "";
+ const d=new Date(v); if(Number.isNaN(d.getTime()))return "";
+ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+const localInputToIso = value => {
+ if(!value)return null;
+ const match=value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+ if(!match)throw new Error("Revisa la fecha y la hora de apertura.");
+ const [,y,m,d,h,min]=match.map((v,i)=>i?v:Number(v));
+ const date=new Date(y,m-1,d,h,min,0,0);
+ if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d||date.getHours()!==h||date.getMinutes()!==min)throw new Error("La fecha u hora indicada no es válida.");
+ return date.toISOString();
+};
 function showModal(id){$(id).classList.remove("hidden");document.body.style.overflow="hidden";}
 function hideModal(id){$(id).classList.add("hidden");if($("story-modal").classList.contains("hidden")&&$("editor-modal").classList.contains("hidden"))document.body.style.overflow="";}
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>hideModal(b.dataset.close)));
@@ -245,8 +258,8 @@ $("reader-preview-button").addEventListener("click",()=>{
 $("story-form").addEventListener("submit",async e=>{
   e.preventDefault();$("save-status").textContent="Guardando…";
   try{
-    const dt=$("edit-opens").value;
-    const r=await editorRequest("save",{day_number:selectedDay,title:$("edit-title").value,act:$("edit-act").value,synopsis:$("edit-synopsis").value,body:$("edit-body").innerHTML,image_url:$("edit-image").value||null,opens_at:dt?new Date(dt).toISOString():null,is_published:$("edit-published").checked});
+    const opensAt=localInputToIso($("edit-opens").value);
+    const r=await editorRequest("save",{day_number:selectedDay,title:$("edit-title").value,act:$("edit-act").value,synopsis:$("edit-synopsis").value,body:$("edit-body").innerHTML,image_url:$("edit-image").value||null,opens_at:opensAt,is_published:$("edit-published").checked});
     editorStories=editorStories.map(s=>s.day_number===selectedDay?r.story:s);renderEditorDoorList();
     $("save-status").textContent="La puerta se ha guardado correctamente.";await loadCalendar();
   }catch(err){$("save-status").textContent=err.message;}
