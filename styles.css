@@ -50,7 +50,7 @@ h1 em{font-family:"IM Fell English","Cormorant Garamond",serif;font-weight:400}
 .modal-backdrop{position:fixed;inset:0;background:#050d18ef;backdrop-filter:blur(8px);z-index:10;display:grid;place-items:center;padding:18px;overflow:auto}
 .hidden{display:none!important}
 .story-sheet{position:relative;width:min(780px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--paper);color:var(--ink);padding:clamp(28px,5vw,60px);box-shadow:0 25px 90px #000b;border:1px solid #b89550}
-.story-sheet:before{content:"";position:absolute;inset:9px;border:1px solid #b59b65;pointer-events:none}
+.story-sheet:before{content:none}
 .modal-close{position:absolute;right:18px;top:10px;background:none;border:0;color:inherit;font-size:2rem;cursor:pointer;z-index:3}
 .story-day,.story-act{text-align:center;text-transform:uppercase;letter-spacing:.18em;font-family:Cinzel,serif;font-size:.7rem;color:#8a6b35}
 .story-sheet h2{text-align:center;font-family:"IM Fell English",serif;font-size:clamp(2rem,6vw,3.4rem);font-weight:500;line-height:1.05;margin:10px 24px;color:#20334b}
@@ -549,7 +549,7 @@ h1 em{font-family:"Cormorant Garamond",serif;font-style:italic}
 .footer{color:#c7bea8}
 .footer-script{font-family:Amiri,"Noto Naskh Arabic",serif;color:#d6b878}
 /* Lectura sobre pergamino, como las páginas del manuscrito original. */
-.story-sheet{background-color:var(--parchment);background-image:radial-gradient(120% 120% at 50% 30%,#f5eddc 0,#f0e4c7 58%,#dfcda8 100%);color:var(--ink);border:1px solid var(--gold);box-shadow:0 25px 90px #000b,0 0 0 4px #c9a45e22}
+.story-sheet{background-color:var(--parchment);background-image:radial-gradient(120% 120% at 50% 30%,#f5eddc 0,#f0e4c7 58%,#dfcda8 100%);color:var(--ink);border:1px solid var(--gold);box-shadow:0 25px 90px #000b,0 0 0 4px #c9a45e22,inset 0 0 0 9px #b99a5c22,inset 0 0 0 10px #b99a5c88}
 .story-sheet:before{border:1px solid #b99a5c}
 .story-day,.story-act{font-family:"Cormorant SC","Cormorant Garamond",serif;color:#8e713f}
 .story-sheet h2{font-family:"Cormorant Garamond",serif;color:#202b58;font-weight:600}
