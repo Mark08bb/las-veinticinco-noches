@@ -1372,3 +1372,10 @@ body:before {
  .story-copy {font-size:1.08rem;line-height:1.72}
  .rich-writing-area {min-height:280px}
 }
+
+
+/* Selector y vista previa de imágenes del escritorio */
+.image-upload-field{display:grid;gap:9px;min-width:0}
+.image-upload-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.image-preview-wrap{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;padding:12px;border:1px solid rgba(167,126,62,.35);background:rgba(255,255,255,.24)}
+.image-preview-wrap img{display:block;max-width:min(100%,360px);max-height:220px;object-fit:contain;border:1px solid rgba(110,80,42,.25)}

@@ -95,3 +95,11 @@ la solución recomendada es Supabase Storage: seleccionar un archivo desde el ed
 subirlo a un bucket privado mediante la sesión del editor y guardar sólo su ruta o
 URL firmada. No se ha activado aún esa subida porque requiere configurar el bucket,
 sus permisos y el flujo de subida autenticado; el campo URL actual sigue funcionando.
+
+ACTUALIZACIÓN: ADJUNTAR IMÁGENES DESDE EL ORDENADOR
+- En el escritorio de Mehmed, pulsa «Adjuntar imagen desde el ordenador».
+- Selecciona un archivo JPG, PNG, WebP o GIF de hasta 8 MB.
+- Se subirá al almacenamiento privado de la aplicación y aparecerá una vista previa.
+- Guarda después la historia para vincular la imagen al día correspondiente.
+- También puedes pegar directamente una URL en el campo de imagen.
+- El almacenamiento se prepara automáticamente en Supabase Storage mediante la función segura editor-desk; la clave de servicio nunca se expone en el navegador.

@@ -176,8 +176,34 @@ function renderEditorDoorList(){
 function fillEditor(){
   const s=editorStories.find(x=>x.day_number===selectedDay);if(!s)return;
   $("edit-title").value=s.title||"";$("edit-act").value=s.act||"";$("edit-synopsis").value=s.synopsis||"";$("edit-body").innerHTML=s.body||"";
-  $("edit-image").value=s.image_url||"";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";
+  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";
 }
+
+function setImagePreview(url){
+ const wrap=$("image-preview-wrap"),img=$("image-preview");
+ if(url){img.src=url;wrap.classList.remove("hidden");img.onerror=()=>wrap.classList.add("hidden");}
+ else{img.removeAttribute("src");wrap.classList.add("hidden");}
+}
+$("edit-image").addEventListener("input",e=>setImagePreview(e.target.value.trim()));
+$("choose-image").addEventListener("click",()=>$("image-file").click());
+$("image-file").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){ $("save-status").textContent="Formato no admitido. Usa JPG, PNG, WebP o GIF.";e.target.value="";return; }
+ if(file.size>8*1024*1024){ $("save-status").textContent="La imagen supera los 8 MB.";e.target.value="";return; }
+ $("save-status").textContent="Subiendo imagen…";
+ try{
+  const result=await editorUploadImage(file);
+  $("edit-image").value=result.url;setImagePreview(result.url);
+  $("save-status").textContent="Imagen subida. Guarda los cambios para vincularla a esta historia.";
+ }catch(err){$("save-status").textContent=err.message;e.target.value="";}
+});
+$("remove-image").addEventListener("click",()=>{$("edit-image").value="";$("image-file").value="";setImagePreview("");});
+async function editorUploadImage(file){
+ const form=new FormData();form.append("action","upload-image");form.append("day_number",String(selectedDay));form.append("file",file);
+ const res=await fetch(FUNCTION_URL,{method:"POST",headers:{"apikey":PUBLIC_KEY,...(editorToken?{"Authorization":`Bearer ${editorToken}`}:{})},body:form});
+ const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"No se pudo subir la imagen.");return data;
+}
+
 document.querySelectorAll(".rich-toolbar [data-command]").forEach(button=>{
  button.addEventListener("click",()=>{
   $("edit-body").focus();

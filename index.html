@@ -104,7 +104,12 @@
             <div id="edit-body" class="rich-writing-area" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Escribe aquí el relato de Mehmed…"></div>
             <p class="field-note">Puedes combinar párrafos, títulos, citas, listas, negritas y cursivas. El texto se adapta a la lectura en móvil.</p>
           </div>
-          <label>Imagen o ilustración <span class="field-note">(por ahora, enlace URL)</span><input id="edit-image" type="url" placeholder="https://…"></label>
+          <div class="image-upload-field">
+            <label for="edit-image">Imagen o ilustración <span class="field-note">Puedes pegar un enlace o adjuntar un archivo.</span></label>
+            <input id="edit-image" type="url" placeholder="https://…">
+            <div class="image-upload-actions"><button id="choose-image" class="quiet-button" type="button">＋ Adjuntar imagen desde el ordenador</button><input id="image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><span class="field-note">JPG, PNG, WebP o GIF · máximo 8 MB</span></div>
+            <div id="image-preview-wrap" class="image-preview-wrap hidden"><img id="image-preview" alt="Vista previa de la imagen adjunta"><button id="remove-image" class="quiet-button" type="button">Quitar imagen</button></div>
+          </div>
           <div class="publishing-box"><div class="form-grid"><label>Fecha y hora de apertura<input id="edit-opens" type="datetime-local"></label>
           <label class="check-label"><input id="edit-published" type="checkbox"> Publicar cuando llegue la fecha indicada</label></div>
           <p>Puedes guardar cualquier historia como borrador. Solo será visible cuando esté publicada y haya llegado su fecha de apertura.</p></div>
