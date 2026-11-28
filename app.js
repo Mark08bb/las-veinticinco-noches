@@ -104,30 +104,23 @@ function renderCalendar(){
  section.append(heading,grid);host.append(section);});
 }
 function safeStoryHtml(raw){
-  const source=String(raw||"");
-  if(!/<\/?(p|h2|h3|blockquote|strong|b|em|i|u|ul|ol|li|br|a)\b/i.test(source)){
-    return source.split(/\n{2,}/).map(part=>`<p>${escapeHtml(part).replace(/\n/g,"<br>")}</p>`).join("");
+  const source=String(raw||"").replace(/\r/g,"");
+  const hasHtml=/<\/?(p|h2|h3|blockquote|strong|b|em|i|u|ul|ol|li|br|hr|a)\b/i.test(source);
+  if(!hasHtml){
+    const chunks=source.split(/\n\s*(?:-{3,}|\*{3,}|_{3,})\s*\n/);
+    return chunks.map(chunk=>chunk.trim()?chunk.trim().split(/\n{2,}/).map(part=>`<p>${escapeHtml(part.trim()).replace(/\n/g,"<br>")}</p>`).join(""):"").join("<hr>");
   }
   const parsed=new DOMParser().parseFromString(source,"text/html");
-  const allowed=new Set(["P","H2","H3","BLOCKQUOTE","STRONG","B","EM","I","U","UL","OL","LI","BR","A"]);
+  const allowed=new Set(["P","H2","H3","BLOCKQUOTE","STRONG","B","EM","I","U","UL","OL","LI","BR","HR","A"]);
   const cleanNode=node=>{
     if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.textContent);
     if(node.nodeType!==Node.ELEMENT_NODE)return document.createDocumentFragment();
-    if(!allowed.has(node.tagName)){
-      const fragment=document.createDocumentFragment();
-      [...node.childNodes].forEach(child=>fragment.append(cleanNode(child)));
-      return fragment;
-    }
+    if(!allowed.has(node.tagName)){const fragment=document.createDocumentFragment();[...node.childNodes].forEach(child=>fragment.append(cleanNode(child)));return fragment;}
     const el=document.createElement(node.tagName.toLowerCase());
-    if(node.tagName==="A"){
-      const href=node.getAttribute("href")||"";
-      if(/^https:\/\/|^mailto:/i.test(href)){el.href=href;el.rel="noopener noreferrer";el.target="_blank";}
-    }
-    [...node.childNodes].forEach(child=>el.append(cleanNode(child)));
-    return el;
+    if(node.tagName==="A"){const href=node.getAttribute("href")||"";if(/^https:\/\/|^mailto:/i.test(href)){el.href=href;el.rel="noopener noreferrer";el.target="_blank";}}
+    [...node.childNodes].forEach(child=>el.append(cleanNode(child)));return el;
   };
-  const fragment=document.createDocumentFragment();
-  [...parsed.body.childNodes].forEach(node=>fragment.append(cleanNode(node)));
+  const fragment=document.createDocumentFragment();[...parsed.body.childNodes].forEach(node=>fragment.append(cleanNode(node)));
   const container=document.createElement("div");container.append(fragment);return container.innerHTML;
 }
 function escapeHtml(value){
@@ -144,13 +137,31 @@ function resetAnnotationGame(host, enabled){
   else feedback.textContent="No exactamente. Aunque reconozco que cualquiera de esas frases podría haberme hecho sonreír. Inténtalo otra vez.";
  }));host.append(section);
 }
+function resetGazelleGame(host,enabled){
+ host.replaceChildren();if(!enabled)return;
+ const section=document.createElement("section");section.className="annotation-game gazelle-game";
+ section.innerHTML=`<p class="game-eyebrow">Lámina zoológica · Zagros</p><h3>Fe de erratas del naturalista</h3><p class="game-intro">Farid ibn Salim redactó este catálogo antes de conocer bien a su modelo. Ha llegado el momento de revisar sus conclusiones. En cada ficha, cambia el dictamen del naturalista: ¿era un defecto o escondía una virtud?</p><div class="gazelle-cards"><article class="gazelle-card" data-trait="curiosity"><span class="gazelle-number">I</span><div><h4>«Se distrae con cualquier cosa»</h4><p>Se detiene ante flores, mariposas, piedras y nubes.</p></div><div class="gazelle-choice"><button type="button" data-value="defect">Defecto</button><button type="button" data-value="virtue">Virtud</button></div><p class="gazelle-note" aria-live="polite"></p></article><article class="gazelle-card" data-trait="orientation"><span class="gazelle-number">II</span><div><h4>«No sabe orientarse»</h4><p>Abandona el sendero y acaba encontrando un manantial desconocido.</p></div><div class="gazelle-choice"><button type="button" data-value="defect">Defecto</button><button type="button" data-value="virtue">Virtud</button></div><p class="gazelle-note" aria-live="polite"></p></article><article class="gazelle-card" data-trait="obedience"><span class="gazelle-number">III</span><div><h4>«No obedece las instrucciones»</h4><p>Se aparta de la ruta prevista y descubre un paso seguro que el mapa no mostraba.</p></div><div class="gazelle-choice"><button type="button" data-value="defect">Defecto</button><button type="button" data-value="virtue">Virtud</button></div><p class="gazelle-note" aria-live="polite"></p></article></div><p class="gazelle-feedback" aria-live="polite">Corrige los tres dictámenes para completar la revisión.</p>`;
+ const notes={curiosity:"No era falta de atención: advertía detalles que el naturalista pasaba por alto.",orientation:"No estaba perdida: su curiosidad la condujo hasta un lugar que él desconocía.",obedience:"No era simple desobediencia: al apartarse del camino trazado encontró una ruta más segura."};
+ const cards=[...section.querySelectorAll(".gazelle-card")];
+ cards.forEach(card=>card.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{
+  card.querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b===btn));
+  card.dataset.completed=btn.dataset.value==="virtue"?"true":"false";
+  card.querySelector(".gazelle-note").textContent=btn.dataset.value==="virtue"?notes[card.dataset.trait]:"Farid habría mantenido esta conclusión. ¿Y si revisas lo que ocurrió después?";
+  const done=cards.every(c=>c.dataset.completed==="true"),feedback=section.querySelector(".gazelle-feedback");
+  if(done){feedback.textContent="Dictamen corregido. La gacela no era menos inteligente por desviarse, detenerse o curiosear. Farid había confundido su propio mapa con el único camino posible. A veces, lo que llamamos torpeza es una manera distinta de descubrir el mundo.";cards.forEach(c=>c.querySelectorAll("button").forEach(b=>b.disabled=true));}
+  else{const count=cards.filter(c=>c.dataset.completed==="true").length;feedback.textContent=count?`Llevas ${count} de 3 dictámenes corregidos. Sigue examinando la lámina.`:"Corrige los tres dictámenes para completar la revisión.";}
+ })));host.append(section);
+}
 async function openStory(story, recordOpening=true){
   currentReadingStory=story;
   if(recordOpening){const {error}=await supabase.from("story_openings").insert({day_number:story.day_number});if(error)console.warn("No se pudo registrar la apertura:",error.message);}
   $("story-day").textContent=`Puerta ${pad(story.day_number)} · ${story.act||"Un relato"}`;
   $("story-title").textContent=story.title;$("story-act").textContent="";
   const copy=$("story-copy");copy.innerHTML=safeStoryHtml(story.body||"Esta puerta ya está abierta, pero Mehmed todavía no ha terminado de copiar su historia.");
-  resetAnnotationGame($("story-minigame"), minigameConfigs[story.day_number]?.scenario_key==="day3_annotations" && minigameConfigs[story.day_number]?.enabled);
+  const game=minigameConfigs[story.day_number],gameHost=$("story-minigame");
+  if(game?.enabled&&game.scenario_key==="day3_annotations")resetAnnotationGame(gameHost,true);
+  else if(game?.enabled&&game.scenario_key==="day4_gazelle_audit")resetGazelleGame(gameHost,true);
+  else gameHost.replaceChildren();
   if(story.image_url){
     const img=document.createElement("img");img.src=story.image_url;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";copy.prepend(img);
   }
@@ -214,8 +225,10 @@ function renderEditorDoorList(){
 function fillEditor(){
   const s=editorStories.find(x=>x.day_number===selectedDay);if(!s)return;
   $("edit-title").value=s.title||"";$("edit-act").value=s.act||"";$("edit-synopsis").value=s.synopsis||"";$("edit-body").innerHTML=s.body||"";
-  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.toggle("hidden",selectedDay!==3);
+  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.remove("hidden");const selectedScenario=$("edit-minigame").value;$("minigame-note").textContent=selectedScenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":selectedScenario==="day4_gazelle_audit"?"Fe de erratas del naturalista · Día 4. Revisar los supuestos defectos de la gacela.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";
 }
+
+$("edit-minigame").addEventListener("change",()=>{const scenario=$("edit-minigame").value;$("minigame-note").textContent=scenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":scenario==="day4_gazelle_audit"?"Fe de erratas del naturalista · Día 4. Revisar los supuestos defectos de la gacela.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";});
 
 function setImagePreview(url){
  const wrap=$("image-preview-wrap"),img=$("image-preview");
@@ -259,7 +272,10 @@ function renderAuthorPreview(story){
   $("preview-act").textContent=story.act||"";
   const copy=$("preview-copy");copy.innerHTML=safeStoryHtml(story.body||"<p>El relato aparecerá aquí cuando comiences a escribirlo…</p>");
   if(story.image_url){const img=document.createElement("img");img.src=story.image_url;img.alt="Ilustración del relato";img.loading="lazy";copy.prepend(img);}
-  resetAnnotationGame($("preview-minigame"), story.day_number===3 && $("edit-minigame").value==="day3_annotations");
+  const previewGame=$("preview-minigame"),scenario=$("edit-minigame").value;
+  if(scenario==="day3_annotations")resetAnnotationGame(previewGame,true);
+  else if(scenario==="day4_gazelle_audit")resetGazelleGame(previewGame,true);
+  else previewGame.replaceChildren();
   const previous=editorStories.find(s=>s.day_number===story.day_number-1&&s.is_published&&s.synopsis);
   const wrap=$("preview-synopsis-wrap"),panel=$("preview-synopsis"),toggle=$("preview-synopsis-toggle");
   if(previous){wrap.classList.remove("hidden");panel.classList.add("hidden");panel.textContent=previous.synopsis;toggle.textContent=`☷ Sinopsis del día ${previous.day_number}`;toggle.setAttribute("aria-expanded","false");}else{wrap.classList.add("hidden");panel.classList.add("hidden");}
@@ -280,7 +296,7 @@ $("story-form").addEventListener("submit",async e=>{
     const opensAt=localInputToIso($("edit-opens").value);
     const r=await editorRequest("save",{day_number:selectedDay,title:$("edit-title").value,act:$("edit-act").value,synopsis:$("edit-synopsis").value,body:$("edit-body").innerHTML,image_url:$("edit-image").value||null,opens_at:opensAt,is_published:$("edit-published").checked});
     editorStories=editorStories.map(s=>s.day_number===selectedDay?r.story:s);renderEditorDoorList();
-    if(selectedDay===3){const scenario=$("edit-minigame").value;const g=await editorRequest("save-minigame",{day_number:3,scenario_key:scenario,enabled:!!scenario});if(scenario)minigameConfigs[3]={day_number:3,scenario_key:scenario,enabled:true};else delete minigameConfigs[3];}
+    {const scenario=$("edit-minigame").value;await editorRequest("save-minigame",{day_number:selectedDay,scenario_key:scenario,enabled:!!scenario});if(scenario)minigameConfigs[selectedDay]={day_number:selectedDay,scenario_key:scenario,enabled:true};else delete minigameConfigs[selectedDay];}
     $("save-status").textContent="La puerta se ha guardado correctamente.";await loadCalendar();
   }catch(err){$("save-status").textContent=err.message;}
 });

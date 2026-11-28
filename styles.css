@@ -1419,3 +1419,19 @@ body:before {
 .annotation-mark{font-family:"Cormorant Garamond",serif;font-size:1.35rem;color:#99794c;min-width:25px;text-align:center}
 .annotation-feedback{min-height:3em;margin:17px 0 0;text-align:center;font-family:"EB Garamond",Georgia,serif;font-style:italic;font-size:1.12rem;color:#42506a}
 @media(max-width:600px){.annotation-game{padding:22px 16px}.annotation-options button{padding:12px;font-size:1rem}}
+
+
+/* Día 4: revisión del falso tratado zoológico y separadores manuscritos */
+.story-copy hr{display:block;width:min(72%,420px);margin:1.8em auto;border:0;border-top:1px solid #a88a52;opacity:.72}
+.gazelle-cards{display:grid;gap:12px;margin:18px 0}
+.gazelle-card{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px 12px;align-items:start;padding:15px;background:#f6edda;border:1px solid #c4aa7d}
+.gazelle-number{grid-row:1 / span 2;font:600 1.35rem "Cormorant Garamond",serif;color:#99794c;text-align:center}
+.gazelle-card h4{margin:0 0 4px;font:600 1.18rem "Cormorant Garamond",serif;color:#293248}
+.gazelle-card p{margin:0;font:1rem/1.4 "EB Garamond",Georgia,serif;color:#4b5260}
+.gazelle-choice{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.gazelle-choice button{padding:6px 14px;border:1px solid #b99a68;background:#fbf5e8;color:#293248;font:600 .95rem "Cormorant Garamond",serif;cursor:pointer}
+.gazelle-choice button:hover,.gazelle-choice button.selected{background:#e4d2ae;border-color:#947344}
+.gazelle-choice button:disabled{opacity:.8;cursor:default}
+.gazelle-card .gazelle-note{grid-column:2;min-height:1.3em;margin-top:2px;font-style:italic;color:#59647a}
+.gazelle-feedback{min-height:3.2em;margin:18px 0 0;text-align:center;font:italic 1.12rem/1.45 "EB Garamond",Georgia,serif;color:#42506a}
+@media(max-width:600px){.gazelle-card{padding:12px;gap:7px}.gazelle-choice button{flex:1}}
