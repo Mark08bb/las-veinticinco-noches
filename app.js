@@ -15,11 +15,13 @@ const toLocalInput = v => {
 };
 const localInputToIso = value => {
  if(!value)return null;
- const match=value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
- if(!match)throw new Error("Revisa la fecha y la hora de apertura.");
- const [,y,m,d,h,min]=match.map((v,i)=>i?v:Number(v));
- const date=new Date(y,m-1,d,h,min,0,0);
- if(date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d||date.getHours()!==h||date.getMinutes()!==min)throw new Error("La fecha u hora indicada no es válida.");
+ // datetime-local puede devolver minutos, segundos o fracciones según navegador.
+ const match=String(value).trim().match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/);
+ if(!match)throw new Error("Introduce una fecha y hora completas.");
+ const y=Number(match[1]),m=Number(match[2]),d=Number(match[3]),h=Number(match[4]),min=Number(match[5]),sec=Number(match[6]||0),ms=Number((match[7]||"0").padEnd(3,"0"));
+ if(m<1||m>12||d<1||d>31||h>23||min>59||sec>59)throw new Error("La fecha u hora indicada no es válida.");
+ const date=new Date(y,m-1,d,h,min,sec,ms);
+ if(Number.isNaN(date.getTime())||date.getFullYear()!==y||date.getMonth()!==m-1||date.getDate()!==d||date.getHours()!==h||date.getMinutes()!==min||date.getSeconds()!==sec)throw new Error("La fecha u hora indicada no es válida.");
  return date.toISOString();
 };
 function showModal(id){$(id).classList.remove("hidden");document.body.style.overflow="hidden";}
