@@ -1451,17 +1451,12 @@ body:before {
 .cabinet-drawers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
 .cabinet-drawer{min-width:0;padding:12px 9px 10px;background:#dfc99f;border:1px solid #b39460;box-shadow:inset 0 0 0 3px #f7edd8}
 .cabinet-drawer h4{margin:0 0 9px;text-align:center;font:600 1rem "Cormorant Garamond",serif;color:#4b4539}
-.cabinet-drawer h4 span{display:block;margin-bottom:3px;font: .62rem Georgia,serif;letter-spacing:.11em;color:#92784e}
+.cabinet-drawer h4 span{display:block;font: .65rem Georgia,serif;letter-spacing:.14em;color:#92784e}
 .cabinet-pieces{display:grid;gap:7px}
-.cabinet-pieces button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:82px;padding:8px 4px;border:1px solid #c2a77a;background:#f8f0df;color:#343b49;font: .88rem "EB Garamond",Georgia,serif;cursor:pointer;transition:transform .16s,background .16s,border-color .16s}
+.cabinet-pieces button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;padding:7px 3px;border:1px solid #c2a77a;background:#f8f0df;color:#343b49;font: .88rem "EB Garamond",Georgia,serif;cursor:pointer;transition:transform .16s,background .16s,border-color .16s}
 .cabinet-pieces button:hover{transform:translateY(-2px);background:#fff8e9}
 .cabinet-pieces button.picked{background:#d7e0cf;border:2px solid #6d805e;box-shadow:inset 0 0 0 2px #fff9e9}
-.piece-art{font-size:1.8rem;line-height:1.2}
-.cabinet-pieces button>span:last-child{line-height:1.15;text-align:center;overflow-wrap:anywhere}
-.cabinet-drawer{background:linear-gradient(145deg,#e7d5b2,#d8c198);border-color:#ad9060}
-.cabinet-drawer h4{line-height:1.15;min-height:2.35em}
-.creature-description{max-width:62ch}
-.creature-portrait{border-radius:2px;background:radial-gradient(ellipse at 50% 40%,#fffdf2 0%,#e9dbba 68%,#d6c39b 100%)}
+.piece-art{font-size:1.65rem;line-height:1.2}
 .cabinet-pieces button:focus-visible,.cabinet-game button:focus-visible,.creature-naming:focus-visible{outline:2px solid #536d50;outline-offset:2px}
 .specimen-workbench{padding:15px;background:#e9ddc4;border:1px dashed #a78c5e}
 .workbench-heading,.bestiary-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 1rem "Cormorant Garamond",serif;color:#354052}
@@ -1500,28 +1495,30 @@ body:before {
 @media(max-width:560px){.cabinet-drawers{gap:6px}.cabinet-drawer{padding:10px 5px}.cabinet-pieces button{font-size:.78rem;min-height:70px}.piece-art{font-size:1.45rem}.creature-reveal{grid-template-columns:75px minmax(0,1fr);gap:10px;padding:12px}.creature-portrait{min-height:80px;font-size:2.7rem}.bestiary-list{grid-template-columns:1fr}.workbench-hint{font-size:.74rem}}
 @media(prefers-reduced-motion:reduce){.creature-arrive{animation:none}.cabinet-pieces button{transition:none}}
 
-/* PORTADA RENOVADA · Taller de Beyazıt */
-.masthead{padding-top:22px;padding-bottom:42px}
-.masthead:before{width:min(780px,90%);opacity:.42}
-.calligraphy-title{margin:5px 0 0;font-size:clamp(1.8rem,3.5vw,2.25rem);text-shadow:0 2px 16px #d4b66a22}
-.persian-line{margin:0 0 12px}
-.eyebrow{font-size:.72rem}
-h1{margin:15px 0 5px;line-height:.98;letter-spacing:-.025em;text-wrap:balance}
-h1 em{font-weight:400}
-.intro{max-width:650px;margin:17px auto 16px;font-size:clamp(1.25rem,2.5vw,1.65rem);line-height:1.25;text-wrap:balance}
-.welcome{margin:12px auto 0;font-size:1.12rem;max-width:620px}
-.heritage-gallery{width:min(930px,100%);max-width:930px;margin:27px auto 20px}
-.heritage-gallery figure.hero-frame{position:relative;isolation:isolate;padding:9px;border:1px solid #e0c17a;background:linear-gradient(135deg,#f0dfb2,#806b45 50%,#e5cc8e);box-shadow:0 24px 70px #000b,0 0 0 5px #d5b66e18,inset 0 0 0 2px #fff5;border-radius:3px;overflow:hidden}
-.heritage-gallery figure.hero-frame:before{content:"";position:absolute;inset:8px;z-index:2;border:1px solid #f2dca7a8;pointer-events:none}
-.heritage-gallery .hero-image{display:block;width:100%;height:clamp(260px,43vw,440px);max-height:440px;object-fit:cover;object-position:center 56%;filter:saturate(.93) contrast(1.04);}
-.heritage-gallery .hero-frame:after{content:"";position:absolute;inset:9px;z-index:1;pointer-events:none;background:linear-gradient(90deg,#06152b25,transparent 38%,transparent 75%,#06152b30),linear-gradient(0deg,#061326a8 0,transparent 34%)}
-.heritage-gallery .hero-frame figcaption{position:absolute;z-index:3;right:23px;bottom:19px;color:#f4e4bd;font:italic 1rem "EB Garamond",serif;letter-spacing:.06em;text-shadow:0 2px 8px #000;}
-.mehmed-inset{position:absolute;z-index:4;left:22px;bottom:18px;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;border:1px solid #e2c27d;background:#08172be8;color:#f3dfb1;box-shadow:0 5px 18px #0008;}
-.mehmed-inset img{width:49px;height:49px;object-fit:cover;object-position:center 35%;border:1px solid #d2b46f}
-.mehmed-inset span{font:600 .83rem "Cormorant Garamond",serif;letter-spacing:.04em;text-align:left;line-height:1.15}
-.mehmed-inset small{font-size:.75rem;font-style:italic;font-weight:400;color:#c7d0d2}
-.discover-link{display:inline-flex;align-items:center;gap:14px;margin:2px auto 0;padding:12px 22px;border:1px solid #bfa36a;background:linear-gradient(135deg,#203b59,#0b1b31);box-shadow:0 8px 24px #0006,inset 0 0 0 3px #c8a45f15;color:#f1dfb5;text-decoration:none;font:600 .76rem "Cormorant SC",serif;letter-spacing:.16em;text-transform:uppercase;transition:transform .2s,border-color .2s,background .2s}
-.discover-link:hover{transform:translateY(-2px);border-color:#f0d89c;background:linear-gradient(135deg,#2c4d68,#122744)}
-.discover-link:focus-visible{outline:2px solid #f2dca7;outline-offset:4px}
-@media(max-width:600px){.masthead{padding:16px 4px 30px}.heritage-gallery{margin:20px auto 15px}.heritage-gallery figure.hero-frame{padding:6px}.heritage-gallery .hero-image{height:clamp(220px,57vw,320px);object-position:52% center}.mehmed-inset{left:13px;bottom:13px;padding:5px 9px 5px 5px;gap:7px}.mehmed-inset img{width:39px;height:39px}.mehmed-inset span{font-size:.72rem}.mehmed-inset small{font-size:.66rem}.heritage-gallery .hero-frame figcaption{right:13px;bottom:17px;font-size:.76rem}.discover-link{padding:11px 16px;font-size:.68rem;letter-spacing:.11em}.intro{max-width:34ch}.welcome{max-width:33ch}}
-@media(max-width:390px){.heritage-gallery .hero-image{height:220px}.heritage-gallery .hero-frame figcaption{display:none}.mehmed-inset{bottom:12px}}
+
+/* Cabecera revisada: firma cultural integrada, jerarquía tipográfica y taller ilustrado. */
+.winter-masthead{padding:24px 0 28px}
+.heritage-signature{display:flex;align-items:baseline;justify-content:center;gap:15px;margin:0 auto 7px;max-width:540px;}
+.heritage-signature .calligraphy-title{font-size:clamp(1.45rem,3.5vw,2.15rem)!important;line-height:1.2;text-shadow:0 1px 12px #d7b96b22}
+.heritage-signature .persian-line{font-size:clamp(1rem,2.4vw,1.35rem)!important;line-height:1.2;color:#b8c9c8;margin:0;white-space:nowrap}
+.signature-separator{font-size:.7rem;color:#b99a5d;opacity:.9}
+.masthead-place{margin:8px 0 15px!important;font-size:.72rem!important;letter-spacing:.19em!important;color:#b6c1c7!important}
+.masthead-place span{color:#b99a5d;padding:0 .35em}
+.masthead h1{margin:0 auto;line-height:1.02;}
+.masthead .intro{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(1rem,2.2vw,1.24rem);font-style:italic;letter-spacing:.025em;color:#c9d0d2;margin:9px auto 15px;max-width:650px}
+.masthead .gold-rule{max-width:210px;margin:0 auto 18px;font-size:1.05rem;opacity:.82}
+.heritage-gallery{width:min(850px,100%);max-width:850px;margin:0 auto 24px}
+.heritage-gallery figure.hero-frame{padding:7px;border:1px solid #c5a96e;background:linear-gradient(135deg,#e4d5b4,#76674f);box-shadow:0 18px 48px #0009,inset 0 0 0 3px #fff2;border-radius:2px;}
+.heritage-gallery .hero-image{display:block;width:100%;height:clamp(220px,36vw,390px);min-height:0;max-height:390px;object-fit:cover;object-position:center 55%;filter:saturate(.88) contrast(1.04)}
+.hero-frame:before{content:"";position:absolute;inset:11px;border:1px solid #e8d4a377;pointer-events:none;z-index:1}
+.hero-corner{z-index:2;color:#e5d09b}
+@media(max-width:600px){.winter-masthead{padding-top:16px}.heritage-signature{gap:9px;margin-bottom:6px}.masthead-place{font-size:.62rem!important;letter-spacing:.13em!important;margin-bottom:12px!important}.masthead .intro{max-width:32ch;line-height:1.25}.heritage-gallery .hero-image{height:clamp(165px,48vw,235px)}.heritage-gallery{margin-bottom:18px}}
+
+/* Ajustes del gabinete zoológico: etiquetas y fichas legibles */
+.cabinet-drawer h4 span{display:block;margin-bottom:3px;font:.62rem Georgia,serif;letter-spacing:.11em;color:#92784e}
+.cabinet-pieces button{gap:5px;min-height:82px;padding:8px 4px}
+.cabinet-pieces button>span:last-child{line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.cabinet-drawer{background:linear-gradient(145deg,#e7d5b2,#d8c198);border-color:#ad9060}
+.cabinet-drawer h4{line-height:1.15;min-height:2.35em}
+.creature-description{max-width:62ch}
+.creature-portrait{border-radius:2px;background:radial-gradient(ellipse at 50% 40%,#fffdf2 0%,#e9dbba 68%,#d6c39b 100%)}
