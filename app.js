@@ -139,32 +139,50 @@ function resetAnnotationGame(host, enabled){
 }
 function resetGazelleGame(host,enabled){
  host.replaceChildren();if(!enabled)return;
- const section=document.createElement("section");section.className="annotation-game gazelle-game";
- section.innerHTML=`<p class="game-eyebrow">Escenario 4 · Fe de erratas · Gabinete de Farid</p><h3>El gabinete de las criaturas extraordinarias</h3><p class="game-intro">Farid ibn Salim ha decidido ampliar su tratado. Tres viajeros le han hablado de criaturas difíciles de clasificar. Ayúdale a descubrir qué peculiaridad esconde cada una. No hace falta juzgarlas: basta con seguir las pistas.</p><div class="gazelle-cards">
- <article class="gazelle-card" data-creature="bird"><span class="gazelle-number">I</span><div><h4>El pájaro de las resonancias</h4><p>En el puesto de agua repitió con exactitud la llamada de un aguador que había pasado la víspera. El hombre regresó siguiendo su propia voz.</p></div><div class="gazelle-choice" aria-label="¿Qué peculiaridad tiene el pájaro?"><button type="button" data-value="weather">Anuncia los cambios del tiempo.</button><button type="button" data-value="echo" data-correct="true">Guarda sonidos y los devuelve cuando hacen falta.</button><button type="button" data-value="animals">Solo sabe imitar a otros animales.</button></div><p class="gazelle-note" aria-live="polite"></p></article>
- <article class="gazelle-card" data-creature="fox"><span class="gazelle-number">II</span><div><h4>El zorro de las horas torcidas</h4><p>Nunca aparece cuando los pastores lo esperan. Sin embargo, suele dejarse ver poco antes de que cambie el tiempo; parece detenerse a escuchar el aire.</p></div><div class="gazelle-choice" aria-label="¿Qué ha aprendido el zorro?"><button type="button" data-value="wind" data-correct="true">A leer el viento y las nubes antes de que llegue la lluvia.</button><button type="button" data-value="food">A esperar a que los demás abandonen sus provisiones.</button><button type="button" data-value="shortcuts">A encontrar atajos, aunque a veces se pierde.</button></div><p class="gazelle-note" aria-live="polite"></p></article>
- <article class="gazelle-card" data-creature="tortoise"><span class="gazelle-number">III</span><div><h4>La tortuga de los caminos variables</h4><p>Jamás repite recorrido. Un pastor siguió sus huellas y descubrió que todas rodeaban terrenos secos hasta reunirse junto a pequeñas charcas ocultas.</p></div><div class="gazelle-choice" aria-label="¿Qué busca la tortuga?"><button type="button" data-value="shade">Busca siempre el lugar con más sombra.</button><button type="button" data-value="water" data-correct="true">Sigue señales de humedad y encuentra agua bajo el terreno.</button><button type="button" data-value="nest">Regresa a los lugares donde otras tortugas hicieron sus nidos.</button></div><p class="gazelle-note" aria-live="polite"></p></article>
- </div><p class="gazelle-feedback" aria-live="polite">Tres criaturas, tres pistas. Farid espera tus observaciones.</p>`;
- const explanations={
-  bird:"Exactamente. No predice el futuro: conserva lo que ha oído. Farid ha anotado que convendría no discutir secretos cerca de este pájaro.",
-  fox:"Así es. El zorro parece escuchar cambios que los demás todavía no perciben. Su impuntualidad quizá sea, sencillamente, una previsión meteorológica bastante peculiar.",
-  tortoise:"Encontrado. La tortuga no cambia de dirección por capricho: sigue rastros de humedad y acaba señalando fuentes de agua que nadie había advertido."
+ const section=document.createElement("section");section.className="annotation-game gazelle-game cabinet-game";
+ section.innerHTML=`<p class="game-eyebrow">Escenario 4 · Fe de erratas · Gabinete de Farid</p><h3>El gabinete de las criaturas imposibles</h3><p class="game-intro">Farid ha mezclado las piezas de sus especímenes. Abre los cajones, combina tres hallazgos y descubre qué criatura aparece. Aquí no existen combinaciones equivocadas.</p>
+ <div class="cabinet-drawers" aria-label="Cajones de especímenes">
+  <section class="cabinet-drawer" data-kind="body"><h4><span>01</span> Cuerpos</h4><div class="cabinet-pieces">
+   <button type="button" data-kind="body" data-id="bird"><span class="piece-art">🪶</span><span>Pájaro</span></button><button type="button" data-kind="body" data-id="fox"><span class="piece-art">🦊</span><span>Zorro</span></button><button type="button" data-kind="body" data-id="turtle"><span class="piece-art">🐢</span><span>Tortuga</span></button>
+  </div></section>
+  <section class="cabinet-drawer" data-kind="gift"><h4><span>02</span> Rarezas</h4><div class="cabinet-pieces">
+   <button type="button" data-kind="gift" data-id="echo"><span class="piece-art">🔔</span><span>Eco guardado</span></button><button type="button" data-kind="gift" data-id="moon"><span class="piece-art">🌙</span><span>Luz de luna</span></button><button type="button" data-kind="gift" data-id="ink"><span class="piece-art">🖋️</span><span>Tinta viajera</span></button>
+  </div></section>
+  <section class="cabinet-drawer" data-kind="trail"><h4><span>03</span> Rastros</h4><div class="cabinet-pieces">
+   <button type="button" data-kind="trail" data-id="rain"><span class="piece-art">💧</span><span>Lluvia</span></button><button type="button" data-kind="trail" data-id="stars"><span class="piece-art">✦</span><span>Estrellas</span></button><button type="button" data-kind="trail" data-id="music"><span class="piece-art">♫</span><span>Música</span></button>
+  </div></section>
+ </div>
+ <div class="specimen-workbench"><div class="workbench-heading"><span>La mesa de Farid</span><span class="workbench-hint">Una pieza de cada cajón</span></div><div class="specimen-slots"><div class="specimen-slot" data-slot="body"><span class="slot-icon">＋</span><small>Cuerpo</small></div><div class="specimen-slot" data-slot="gift"><span class="slot-icon">＋</span><small>Rareza</small></div><div class="specimen-slot" data-slot="trail"><span class="slot-icon">＋</span><small>Rastro</small></div></div><div class="workbench-actions"><button type="button" class="cabinet-create" disabled>Dar vida a la criatura ✧</button><button type="button" class="cabinet-clear">Vaciar mesa</button></div></div>
+ <div class="creature-reveal" hidden aria-live="polite"><div class="creature-spark">✧</div><div class="creature-portrait" aria-hidden="true">?</div><div class="creature-copy"><span class="creature-kicker">Nuevo espécimen descubierto</span><h4 class="creature-name">Una criatura sin nombre</h4><p class="creature-description"></p><label>¿Cómo la llamamos?<input class="creature-naming" maxlength="24" placeholder="Escribe un nombre…"></label><button type="button" class="cabinet-collect">Añadir al bestiario</button></div></div>
+ <div class="bestiary-wrap"><div class="bestiary-heading"><h4>Bestiario de Farid</h4><span class="bestiary-count">0 criaturas</span></div><div class="bestiary-list"><p class="bestiary-empty">Todavía no hay ninguna criatura. ¡La mesa está esperando!</p></div></div>
+ <p class="cabinet-note" aria-live="polite">Farid se ha puesto las gafas. Puedes empezar por cualquier cajón.</p>`;
+ const selected={body:null,gift:null,trail:null},collected=[];
+ const labels={body:{bird:"Pájaro",fox:"Zorro",turtle:"Tortuga"},gift:{echo:"Eco guardado",moon:"Luz de luna",ink:"Tinta viajera"},trail:{rain:"Lluvia",stars:"Estrellas",music:"Música"}};
+ const art={body:{bird:"🪶",fox:"🦊",turtle:"🐢"},gift:{echo:"🔔",moon:"🌙",ink:"🖋️"},trail:{rain:"💧",stars:"✦",music:"♫"}};
+ const quirks={
+  "bird-echo-rain":["Pájaro aguacero","Guarda el sonido de cada campana y lo suelta justo antes de llover."],
+  "fox-moon-stars":["Zorro lunático","Dibuja constelaciones con la cola y solo encuentra el camino cuando nadie lo busca."],
+  "turtle-ink-music":["Tortuga calígrafa","Deja palabras diminutas en los charcos; al amanecer, las palabras se han convertido en canciones."],
+  "bird-moon-music":["Alondra nocturna","Canta melodías que iluminan durante unos segundos aquello que alguien ha olvidado."],
+  "fox-echo-rain":["Zorro de la tormenta","Colecciona truenos pequeños y los utiliza para llamar a la lluvia cuando el jardín tiene sed."],
+  "turtle-ink-stars":["Tortuga cartógrafa","Traza mapas de estrellas sobre su caparazón. Cada noche aparece un camino nuevo."],
+  "bird-ink-stars":["Escribano celeste","Picotea el aire y deja letras suspendidas que señalan lugares aún no descubiertos."],
+  "fox-moon-music":["Zorro de serenata","Aúlla a la luna con tanta dulzura que las sombras se apartan para dejarlo pasar."],
+  "turtle-echo-rain":["Tortuga de los aguaceros","Su caparazón devuelve el sonido de la lluvia incluso en los días más secos."]
  };
- const cards=[...section.querySelectorAll(".gazelle-card")];
- cards.forEach(card=>card.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{
-  if(card.dataset.completed==="true")return;
-  card.querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b===btn));
-  const note=card.querySelector(".gazelle-note");
-  if(btn.dataset.correct==="true"){
-   card.dataset.completed="true";note.textContent=explanations[card.dataset.creature];
-   card.querySelectorAll("button").forEach(b=>b.disabled=true);
-  }else{
-   note.textContent=card.dataset.creature==="bird"?"Farid acerca el oído al puesto de agua. La pista está en lo que el pájaro hizo con una voz del día anterior.":card.dataset.creature==="fox"?"El pastor recuerda que el zorro aparece antes de que cambie el cielo. Quizá no llegue tarde: quizá los demás miran el reloj y él mira otra cosa.":"Observa el dibujo de las huellas: no se acercan a los árboles ni a los refugios, sino que rodean la tierra reseca.";
-  }
-  const count=cards.filter(c=>c.dataset.completed==="true").length,feedback=section.querySelector(".gazelle-feedback");
-  if(count===3){feedback.textContent="Catálogo ampliado. El pájaro guarda ecos, el zorro escucha el tiempo y la tortuga encuentra agua. Farid ha decidido retirar la palabra «torpe» de la portada. Asegura que era demasiado larga para el nuevo título.";}
-  else feedback.textContent=count?`Farid ya tiene ${count} de las 3 fichas resueltas. Las demás criaturas todavía guardan sus secretos.`:"Una observación anotada. Sigue con las otras criaturas cuando quieras.";
- })));host.append(section);
+ const defaults=[
+  ["Pájaro de los susurros","Lleva una pequeña tormenta de sonidos bajo las alas y los reparte cuando el mundo se queda demasiado quieto."],
+  ["Zorro de tinta azul","Sus huellas escriben historias breves que solo pueden leerse cuando cae la tarde."],
+  ["Tortuga errante","Encuentra caminos siguiendo señales que los demás confunden con manchas, ecos o reflejos."],
+  ["Criatura de los tres cajones","No se parece a ninguna otra. Parece haber nacido de una coincidencia y, sin embargo, se comporta como si llevara siglos esperándote."]
+ ];
+ const slots=[...section.querySelectorAll(".specimen-slot")],create=section.querySelector(".cabinet-create"),reveal=section.querySelector(".creature-reveal"),note=section.querySelector(".cabinet-note");
+ function refresh(){slots.forEach(slot=>{const kind=slot.dataset.slot,item=selected[kind];slot.innerHTML=item?`<span class="slot-icon">${art[kind][item]}</span><strong>${labels[kind][item]}</strong>`:`<span class="slot-icon">＋</span><small>${kind==="body"?"Cuerpo":kind==="gift"?"Rareza":"Rastro"}</small>`;slot.classList.toggle("filled",!!item)});create.disabled=!Object.values(selected).every(Boolean);}
+ section.querySelectorAll(".cabinet-pieces button").forEach(btn=>btn.addEventListener("click",()=>{const kind=btn.dataset.kind;selected[kind]=btn.dataset.id;section.querySelectorAll(`.cabinet-pieces button[data-kind="${kind}"]`).forEach(b=>b.classList.toggle("picked",b===btn));reveal.hidden=true;refresh();note.textContent=`Farid coloca ${labels[kind][selected[kind]].toLowerCase()} sobre la mesa.`;}));
+ section.querySelector(".cabinet-clear").addEventListener("click",()=>{Object.keys(selected).forEach(k=>selected[k]=null);section.querySelectorAll(".cabinet-pieces button").forEach(b=>b.classList.remove("picked"));reveal.hidden=true;refresh();note.textContent="Mesa despejada. Los cajones siguen llenos de posibilidades.";});
+ create.addEventListener("click",()=>{if(!Object.values(selected).every(Boolean))return;const key=`${selected.body}-${selected.gift}-${selected.trail}`;let result=quirks[key];if(!result){const sum=key.split("").reduce((n,c)=>n+c.charCodeAt(0),0);result=defaults[sum%defaults.length];}reveal.hidden=false;reveal.dataset.key=key;reveal.querySelector(".creature-portrait").textContent=art.body[selected.body];reveal.querySelector(".creature-portrait").classList.remove("creature-arrive");void reveal.querySelector(".creature-portrait").offsetWidth;reveal.querySelector(".creature-portrait").classList.add("creature-arrive");reveal.querySelector(".creature-name").textContent=result[0];reveal.querySelector(".creature-description").textContent=result[1];reveal.querySelector(".creature-naming").value="";note.textContent="¡Se ha movido! Farid jura que el espécimen acaba de guiñarle un ojo.";reveal.scrollIntoView({behavior:"smooth",block:"nearest"});});
+ reveal.querySelector(".cabinet-collect").addEventListener("click",()=>{const input=reveal.querySelector(".creature-naming"),base=reveal.querySelector(".creature-name").textContent,name=input.value.trim()||base;if(collected.some(c=>c.key===reveal.dataset.key)){note.textContent="Esta criatura ya figura en el bestiario. ¡Prueba otra combinación!";return;}collected.push({key:reveal.dataset.key,name,art:art.body[selected.body],description:reveal.querySelector(".creature-description").textContent});const list=section.querySelector(".bestiary-list");list.querySelector(".bestiary-empty")?.remove();const entry=document.createElement("article");entry.className="bestiary-entry";const icon=document.createElement("span");icon.textContent=art.body[selected.body];const copy=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p");title.textContent=name;desc.textContent=collected[collected.length-1].description;copy.append(title,desc);entry.append(icon,copy);list.append(entry);section.querySelector(".bestiary-count").textContent=`${collected.length} ${collected.length===1?"criatura":"criaturas"}`;reveal.hidden=true;note.textContent=`«${name}». Farid la ha dibujado en su cuaderno. ¡A por otra!`;Object.keys(selected).forEach(k=>selected[k]=null);section.querySelectorAll(".cabinet-pieces button").forEach(b=>b.classList.remove("picked"));refresh();});
+ host.append(section);refresh();
 }
 async function openStory(story, recordOpening=true){
   currentReadingStory=story;
@@ -239,10 +257,10 @@ function renderEditorDoorList(){
 function fillEditor(){
   const s=editorStories.find(x=>x.day_number===selectedDay);if(!s)return;
   $("edit-title").value=s.title||"";$("edit-act").value=s.act||"";$("edit-synopsis").value=s.synopsis||"";$("edit-body").innerHTML=s.body||"";
-  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.remove("hidden");const selectedScenario=$("edit-minigame").value;$("minigame-note").textContent=selectedScenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":selectedScenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Explorar las peculiaridades de tres criaturas extraordinarias.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";
+  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.remove("hidden");const selectedScenario=$("edit-minigame").value;$("minigame-note").textContent=selectedScenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":selectedScenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";
 }
 
-$("edit-minigame").addEventListener("change",()=>{const scenario=$("edit-minigame").value;$("minigame-note").textContent=scenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":scenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Explorar las peculiaridades de tres criaturas extraordinarias.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";});
+$("edit-minigame").addEventListener("change",()=>{const scenario=$("edit-minigame").value;$("minigame-note").textContent=scenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":scenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";});
 
 function setImagePreview(url){
  const wrap=$("image-preview-wrap"),img=$("image-preview");
