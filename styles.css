@@ -1435,3 +1435,12 @@ body:before {
 .gazelle-card .gazelle-note{grid-column:2;min-height:1.3em;margin-top:2px;font-style:italic;color:#59647a}
 .gazelle-feedback{min-height:3.2em;margin:18px 0 0;text-align:center;font:italic 1.12rem/1.45 "EB Garamond",Georgia,serif;color:#42506a}
 @media(max-width:600px){.gazelle-card{padding:12px;gap:7px}.gazelle-choice button{flex:1}}
+
+/* Escenario 4 · Fe de erratas: gabinete de criaturas extraordinarias */
+.gazelle-choice{display:grid;grid-template-columns:1fr;gap:7px}
+.gazelle-choice button{text-align:left;padding:9px 12px;line-height:1.35}
+.gazelle-choice button:focus-visible{outline:2px solid #947344;outline-offset:2px}
+.gazelle-choice button.selected:not(:disabled){background:#f0dfbd}
+.gazelle-choice button:disabled{opacity:.78}
+.gazelle-card[data-completed="true"]{border-color:#9d875e;background:#f4eddd}
+.gazelle-card[data-completed="true"] .gazelle-note{color:#465b46}
