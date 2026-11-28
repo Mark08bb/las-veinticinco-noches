@@ -77,3 +77,21 @@ El número arábigo oriental se ha fijado al centro visual del medallón de la p
 (52,5 % de la altura de la ilustración), con la imagen a escala 100 % para evitar
 recortes que desplacen el hueco respecto al número. La misma posición se conserva
 en escritorio y móvil.
+
+
+NUEVAS FUNCIONES DE LECTURA Y EDICIÓN
+- Al abrir un día desde el segundo, aparece un botón plegable con la sinopsis
+  del día inmediatamente anterior, siempre que ese día tenga sinopsis guardada.
+- El relato se muestra en una columna de lectura más cómoda para textos largos.
+- El editor de relatos admite negrita, cursiva, subrayado, títulos, subtítulos,
+  citas, listas, alineación y limpieza de formato.
+- El contenido enriquecido se guarda en el campo body existente como HTML y
+  se filtra al mostrarlo para permitir sólo etiquetas de formato seguras.
+- La sinopsis continúa siendo un campo independiente por día.
+
+IMÁGENES
+Esta edición conserva el campo de URL. Para adjuntar archivos sin enlaces visibles
+la solución recomendada es Supabase Storage: seleccionar un archivo desde el editor,
+subirlo a un bucket privado mediante la sesión del editor y guardar sólo su ruta o
+URL firmada. No se ha activado aún esa subida porque requiere configurar el bucket,
+sus permisos y el flujo de subida autenticado; el campo URL actual sigue funcionando.

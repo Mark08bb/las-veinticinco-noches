@@ -1245,3 +1245,130 @@ body:before {
     font-size:clamp(1rem,5.1vw,1.35rem) !important;
   }
 }
+
+
+/* Lectura larga: ancho cómodo, ritmo tipográfico y navegación de sinopsis previa. */
+.story-sheet {
+  width:min(900px,calc(100vw - 28px));
+  max-height:calc(100vh - 28px);
+  overflow-y:auto;
+  padding:clamp(26px,5vw,58px);
+}
+.story-copy {
+  max-width:68ch;
+  margin:0 auto;
+  font-size:clamp(1.12rem,2vw,1.32rem);
+  line-height:1.85;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.story-copy p {margin:0 0 1.15em;text-indent:1.3em}
+.story-copy p:first-child {text-indent:0}
+.story-copy h2,.story-copy h3 {
+  margin:1.8em 0 .65em;
+  text-align:center;
+  color:#263b58;
+  font-family:"Cormorant Garamond",serif;
+}
+.story-copy blockquote {
+  margin:1.5em 1.2em;
+  padding:.5em 1em;
+  border-left:3px solid #a88a52;
+  color:#6e6049;
+  font-style:italic;
+}
+.story-copy ul,.story-copy ol {padding-left:1.7em;margin:1em 0}
+.story-copy img {
+  display:block;
+  max-width:100%;
+  height:auto;
+  max-height:480px;
+  object-fit:contain;
+  margin:0 auto 1.5em;
+  border:1px solid #b99a68;
+}
+.previous-synopsis-wrap {
+  max-width:68ch;
+  margin:0 auto 20px;
+  text-align:center;
+}
+.synopsis-toggle {
+  border:1px solid #ad925f;
+  border-radius:999px;
+  padding:8px 17px;
+  background:linear-gradient(180deg,#f4ecd9,#e5d8bd);
+  color:#344158;
+  font:600 .9rem "Cormorant SC","Cormorant Garamond",serif;
+  letter-spacing:.06em;
+  cursor:pointer;
+}
+.previous-synopsis {
+  margin:12px auto 0;
+  padding:15px 20px;
+  max-width:62ch;
+  border:1px solid #c4aa77;
+  border-radius:8px;
+  background:#e7ddc8;
+  color:#394253;
+  font:italic 1.08rem/1.55 "EB Garamond",serif;
+  text-align:left;
+}
+.previous-synopsis.hidden {display:none}
+
+/* Escritorio de escritura con formato enriquecido */
+.rich-editor {
+  border:1px solid #b7a889;
+  border-radius:8px;
+  overflow:hidden;
+  background:#fffdf7;
+}
+.rich-toolbar {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+  padding:8px;
+  border-bottom:1px solid #c6b796;
+  background:linear-gradient(180deg,#eee5d2,#dfd2b9);
+}
+.rich-toolbar button,.rich-toolbar select {
+  min-height:32px;
+  border:1px solid #b9a77f;
+  border-radius:5px;
+  padding:4px 9px;
+  background:#faf6eb;
+  color:#29364b;
+  cursor:pointer;
+  font:600 .88rem "Cormorant Garamond",serif;
+}
+.rich-toolbar button:hover {background:#e8d8b4}
+.rich-toolbar select {max-width:150px}
+.toolbar-separator {height:22px;width:1px;background:#b9a77f;margin:0 3px}
+.rich-writing-area {
+  min-height:360px;
+  max-height:68vh;
+  overflow:auto;
+  padding:20px clamp(14px,3vw,30px);
+  outline:none;
+  color:#283247;
+  font:1.12rem/1.7 "EB Garamond",Georgia,serif;
+}
+.rich-writing-area:empty:before {
+  content:attr(data-placeholder);
+  color:#9a9588;
+  pointer-events:none;
+}
+.rich-writing-area p {margin:0 0 1em}
+.rich-writing-area h2,.rich-writing-area h3 {
+  color:#233b5a;font-family:"Cormorant Garamond",serif;text-align:center
+}
+.rich-writing-area blockquote {
+  border-left:3px solid #a88a52;padding-left:14px;margin:1em 1.2em;
+  color:#756448;font-style:italic
+}
+.rich-writing-area ul,.rich-writing-area ol {padding-left:2em}
+@media(max-width:600px) {
+ .story-sheet {padding:30px 20px}
+ .story-copy {font-size:1.08rem;line-height:1.72}
+ .rich-writing-area {min-height:280px}
+}

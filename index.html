@@ -48,6 +48,10 @@
   <article class="story-sheet">
     <button class="modal-close" type="button" data-close="story-modal" aria-label="Cerrar">×</button>
     <p class="story-day" id="story-day"></p><h2 id="story-title"></h2><p class="story-act" id="story-act"></p>
+    <div class="previous-synopsis-wrap hidden" id="previous-synopsis-wrap">
+      <button class="synopsis-toggle" id="previous-synopsis-toggle" type="button" aria-expanded="false">☷ Sinopsis del día anterior</button>
+      <aside class="previous-synopsis hidden" id="previous-synopsis" aria-live="polite"></aside>
+    </div>
     <div class="story-divider">❧</div><div class="story-copy" id="story-copy"></div><p class="story-endmark">✦</p>
   </article>
 </div>
@@ -81,8 +85,26 @@
         <form id="story-form" class="story-form">
           <div class="form-grid"><label>Título de la historia<input id="edit-title" required maxlength="180"></label><label>Acto<input id="edit-act" maxlength="100" placeholder="Ej. I · Curiosidad"></label></div>
           <label>Sinopsis<textarea id="edit-synopsis" rows="3" placeholder="Breve descripción del relato…"></textarea></label>
-          <label>Relato completo<textarea id="edit-body" rows="15" placeholder="Escribe aquí el relato de Mehmed…"></textarea></label>
-          <label>Imagen o ilustración <span class="field-note">(URL opcional)</span><input id="edit-image" type="url" placeholder="https://…"></label>
+          <label>Relato completo</label>
+          <div class="rich-editor">
+            <div class="rich-toolbar" role="toolbar" aria-label="Formato del relato">
+              <button type="button" data-command="bold" title="Negrita"><b>B</b></button>
+              <button type="button" data-command="italic" title="Cursiva"><i>I</i></button>
+              <button type="button" data-command="underline" title="Subrayado"><u>U</u></button>
+              <span class="toolbar-separator"></span>
+              <select id="format-block" aria-label="Estilo de párrafo">
+                <option value="P">Párrafo</option><option value="H2">Título de sección</option><option value="H3">Subtítulo</option><option value="BLOCKQUOTE">Cita</option>
+              </select>
+              <button type="button" data-command="insertUnorderedList" title="Lista con viñetas">• Lista</button>
+              <button type="button" data-command="insertOrderedList" title="Lista numerada">1. Lista</button>
+              <button type="button" data-command="justifyLeft" title="Alinear a la izquierda">⇤</button>
+              <button type="button" data-command="justifyCenter" title="Centrar">↔</button>
+              <button type="button" data-command="removeFormat" title="Quitar formato">Tx</button>
+            </div>
+            <div id="edit-body" class="rich-writing-area" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Escribe aquí el relato de Mehmed…"></div>
+            <p class="field-note">Puedes combinar párrafos, títulos, citas, listas, negritas y cursivas. El texto se adapta a la lectura en móvil.</p>
+          </div>
+          <label>Imagen o ilustración <span class="field-note">(por ahora, enlace URL)</span><input id="edit-image" type="url" placeholder="https://…"></label>
           <div class="publishing-box"><div class="form-grid"><label>Fecha y hora de apertura<input id="edit-opens" type="datetime-local"></label>
           <label class="check-label"><input id="edit-published" type="checkbox"> Publicar cuando llegue la fecha indicada</label></div>
           <p>Puedes guardar cualquier historia como borrador. Solo será visible cuando esté publicada y haya llegado su fecha de apertura.</p></div>

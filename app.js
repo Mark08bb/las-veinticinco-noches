@@ -17,7 +17,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideModal("story-mo
 
 async function loadCalendar(){
   try{
-    const {data,error}=await supabase.from("stories").select("day_number,title,act,body,image_url,opens_at").order("day_number");
+    const {data,error}=await supabase.from("stories").select("day_number,title,act,synopsis,body,image_url,opens_at").order("day_number");
     if(error)throw error; availableStories=data||[]; renderCalendar();
   }catch(err){$("calendar").innerHTML='<p class="loading-note">El manuscrito no ha podido abrirse. Inténtalo de nuevo dentro de un momento.</p>';console.error(err);}
 }
@@ -84,18 +84,58 @@ function renderCalendar(){
  const grid=document.createElement("div");grid.className="calendar-grid";for(let day=act.first;day<=act.last;day++)grid.append(makeDoor(day,map.get(day)));
  section.append(heading,grid);host.append(section);});
 }
+function safeStoryHtml(raw){
+  const source=String(raw||"");
+  if(!/<\/?(p|h2|h3|blockquote|strong|b|em|i|u|ul|ol|li|br|a)\b/i.test(source)){
+    return source.split(/\n{2,}/).map(part=>`<p>${escapeHtml(part).replace(/\n/g,"<br>")}</p>`).join("");
+  }
+  const parsed=new DOMParser().parseFromString(source,"text/html");
+  const allowed=new Set(["P","H2","H3","BLOCKQUOTE","STRONG","B","EM","I","U","UL","OL","LI","BR","A"]);
+  const cleanNode=node=>{
+    if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.textContent);
+    if(node.nodeType!==Node.ELEMENT_NODE)return document.createDocumentFragment();
+    if(!allowed.has(node.tagName)){
+      const fragment=document.createDocumentFragment();
+      [...node.childNodes].forEach(child=>fragment.append(cleanNode(child)));
+      return fragment;
+    }
+    const el=document.createElement(node.tagName.toLowerCase());
+    if(node.tagName==="A"){
+      const href=node.getAttribute("href")||"";
+      if(/^https:\/\/|^mailto:/i.test(href)){el.href=href;el.rel="noopener noreferrer";el.target="_blank";}
+    }
+    [...node.childNodes].forEach(child=>el.append(cleanNode(child)));
+    return el;
+  };
+  const fragment=document.createDocumentFragment();
+  [...parsed.body.childNodes].forEach(node=>fragment.append(cleanNode(node)));
+  const container=document.createElement("div");container.append(fragment);return container.innerHTML;
+}
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
 async function openStory(story){
   const {error}=await supabase.from("story_openings").insert({day_number:story.day_number});
   if(error)console.warn("No se pudo registrar la apertura:",error.message);
   $("story-day").textContent=`Puerta ${pad(story.day_number)} · ${story.act||"Un relato"}`;
-  $("story-title").textContent=story.title;$("story-act").textContent=story.image_url?"Una historia del manuscrito":"";
-  const copy=$("story-copy");copy.replaceChildren();
-  if(story.image_url){const img=document.createElement("img");img.src=story.image_url;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";copy.append(img);}
-  for(const part of String(story.body||"Esta puerta ya está abierta, pero Mehmed todavía no ha terminado de copiar su historia.").split(/\n{2,}/)){
-    const p=document.createElement("p");p.textContent=part;copy.append(p);
+  $("story-title").textContent=story.title;$("story-act").textContent="";
+  const copy=$("story-copy");copy.innerHTML=safeStoryHtml(story.body||"Esta puerta ya está abierta, pero Mehmed todavía no ha terminado de copiar su historia.");
+  if(story.image_url){
+    const img=document.createElement("img");img.src=story.image_url;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";copy.prepend(img);
   }
+  const previous=availableStories.find(s=>s.day_number===story.day_number-1);
+  const wrap=$("previous-synopsis-wrap"),panel=$("previous-synopsis"),toggle=$("previous-synopsis-toggle");
+  if(previous && previous.synopsis && story.day_number>1){
+    wrap.classList.remove("hidden");panel.classList.add("hidden");panel.textContent=previous.synopsis;
+    toggle.textContent=`☷ Sinopsis del día ${previous.day_number}`;toggle.setAttribute("aria-expanded","false");
+  }else{wrap.classList.add("hidden");panel.classList.add("hidden");panel.textContent="";}
   showModal("story-modal");
 }
+$("previous-synopsis-toggle").addEventListener("click",()=>{
+ const panel=$("previous-synopsis"),toggle=$("previous-synopsis-toggle");
+ const opening=panel.classList.contains("hidden");
+ panel.classList.toggle("hidden",!opening);toggle.setAttribute("aria-expanded",String(opening));
+});
 $("editor-key").addEventListener("click",()=>{showModal("editor-modal");if(editorToken)loadEditor();});
 async function editorRequest(action,extra={}){
   const res=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":PUBLIC_KEY,...(editorToken?{"Authorization":`Bearer ${editorToken}`}:{})},body:JSON.stringify({action,...extra})});
@@ -135,14 +175,24 @@ function renderEditorDoorList(){
 }
 function fillEditor(){
   const s=editorStories.find(x=>x.day_number===selectedDay);if(!s)return;
-  $("edit-title").value=s.title||"";$("edit-act").value=s.act||"";$("edit-synopsis").value=s.synopsis||"";$("edit-body").value=s.body||"";
+  $("edit-title").value=s.title||"";$("edit-act").value=s.act||"";$("edit-synopsis").value=s.synopsis||"";$("edit-body").innerHTML=s.body||"";
   $("edit-image").value=s.image_url||"";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";
 }
+document.querySelectorAll(".rich-toolbar [data-command]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  $("edit-body").focus();
+  document.execCommand(button.dataset.command,false,null);
+ });
+});
+$("format-block").addEventListener("change",e=>{
+ $("edit-body").focus();
+ document.execCommand("formatBlock",false,e.target.value);
+});
 $("story-form").addEventListener("submit",async e=>{
   e.preventDefault();$("save-status").textContent="Guardando…";
   try{
     const dt=$("edit-opens").value;
-    const r=await editorRequest("save",{day_number:selectedDay,title:$("edit-title").value,act:$("edit-act").value,synopsis:$("edit-synopsis").value,body:$("edit-body").value,image_url:$("edit-image").value||null,opens_at:dt?new Date(dt).toISOString():null,is_published:$("edit-published").checked});
+    const r=await editorRequest("save",{day_number:selectedDay,title:$("edit-title").value,act:$("edit-act").value,synopsis:$("edit-synopsis").value,body:$("edit-body").innerHTML,image_url:$("edit-image").value||null,opens_at:dt?new Date(dt).toISOString():null,is_published:$("edit-published").checked});
     editorStories=editorStories.map(s=>s.day_number===selectedDay?r.story:s);renderEditorDoorList();
     $("save-status").textContent="La puerta se ha guardado correctamente.";await loadCalendar();
   }catch(err){$("save-status").textContent=err.message;}
