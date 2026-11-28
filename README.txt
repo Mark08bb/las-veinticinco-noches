@@ -103,3 +103,7 @@ ACTUALIZACIÓN: ADJUNTAR IMÁGENES DESDE EL ORDENADOR
 - Guarda después la historia para vincular la imagen al día correspondiente.
 - También puedes pegar directamente una URL en el campo de imagen.
 - El almacenamiento se prepara automáticamente en Supabase Storage mediante la función segura editor-desk; la clave de servicio nunca se expone en el navegador.
+
+RECURSO INTERACTIVO — DÍA 3
+En el escritorio privado, al seleccionar la puerta 3 aparece el apartado «Recurso interactivo». Elige «Escenario del día 3 · La página olvidada» y guarda los cambios. La actividad se añade al final del relato. El botón «Previsualizar como lectora» muestra el mismo minijuego para probarlo antes de publicar.
+La actividad ofrece tres anotaciones y se reinicia cada vez que se abre el relato: no conserva aciertos ni selecciones entre aperturas. El catálogo de minijuegos está preparado para ampliarse desde el escritorio en futuras versiones.

@@ -1400,3 +1400,22 @@ body:before {
 .story-copy p{margin:0 0 .68em!important;text-indent:0!important}
 .story-copy p:last-child{margin-bottom:0!important}
 #edit-opens{min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+
+
+/* Recurso interactivo: página manuscrita de Galata */
+.minigame-config{margin:18px 0;padding:18px;border:1px solid #b99a68;background:linear-gradient(135deg,#f0e7d5,#e7dcc5)}
+.minigame-config h3{margin:0 0 7px;color:#25324a;font-family:"Cormorant Garamond",serif}
+.minigame-config>p{margin:5px 0 12px}
+.minigame-config label{display:grid;gap:7px;font-weight:600}
+.annotation-game{margin:30px auto 12px;max-width:760px;padding:28px 26px 24px;background:linear-gradient(135deg,#efe3c8,#e6d5b3);border:1px solid #b4935c;box-shadow:inset 0 0 0 5px #b4935c20,0 8px 24px #392b171c;color:#293248;position:relative}
+.annotation-game:before{content:"";position:absolute;inset:8px;border:1px solid #b4935c55;pointer-events:none}
+.annotation-game .game-eyebrow{text-align:center;text-transform:uppercase;letter-spacing:.16em;font-size:.76rem;color:#8a7048;margin:0 0 8px}
+.annotation-game h3{text-align:center;font-family:"Cormorant Garamond",serif;font-size:1.8rem;margin:0 0 8px;color:#28344a}
+.annotation-game .game-intro{max-width:58ch;margin:0 auto 20px;text-align:center;font-family:"EB Garamond",Georgia,serif;font-size:1.12rem;line-height:1.5}
+.annotation-options{display:grid;gap:11px}
+.annotation-options button{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;background:#f6edda;border:1px solid #c4aa7d;color:#293248;font-family:"EB Garamond",Georgia,serif;font-size:1.12rem;line-height:1.4;cursor:pointer;transition:background .18s,border-color .18s}
+.annotation-options button:hover:not(:disabled),.annotation-options button.chosen{background:#e8d8b8;border-color:#947344}
+.annotation-options button:disabled{cursor:default;opacity:.85}
+.annotation-mark{font-family:"Cormorant Garamond",serif;font-size:1.35rem;color:#99794c;min-width:25px;text-align:center}
+.annotation-feedback{min-height:3em;margin:17px 0 0;text-align:center;font-family:"EB Garamond",Georgia,serif;font-style:italic;font-size:1.12rem;color:#42506a}
+@media(max-width:600px){.annotation-game{padding:22px 16px}.annotation-options button{padding:12px;font-size:1rem}}
