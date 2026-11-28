@@ -54,7 +54,7 @@
       <button class="synopsis-toggle" id="previous-synopsis-toggle" type="button" aria-expanded="false">☷ Sinopsis del día anterior</button>
       <aside class="previous-synopsis hidden" id="previous-synopsis" aria-live="polite"></aside>
     </div>
-    <div class="story-divider">❧</div><div class="story-copy" id="story-copy"></div><p class="story-endmark">✦</p>
+    <div class="story-divider">❧</div><div class="story-copy" id="story-copy"></div><div id="story-minigame"></div><p class="story-endmark">✦</p>
   </article>
 </div>
 
@@ -112,6 +112,7 @@
             <div class="image-upload-actions"><button id="choose-image" class="quiet-button" type="button">＋ Adjuntar imagen desde el ordenador</button><input id="image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><span class="field-note">JPG, PNG, WebP o GIF · máximo 8 MB</span></div>
             <div id="image-preview-wrap" class="image-preview-wrap hidden"><img id="image-preview" alt="Vista previa de la imagen adjunta"><button id="remove-image" class="quiet-button" type="button">Quitar imagen</button></div>
           </div>
+          <section class="publishing-box minigame-config" id="minigame-config"><h3>✥ Recurso interactivo</h3><p>Elige si esta jornada incluye una pequeña experiencia vinculada al relato.</p><label for="edit-minigame">Minijuego<select id="edit-minigame"><option value="">Sin minijuego</option><option value="day3_annotations">Escenario del día 3 · La página olvidada</option></select></label><p class="field-note" id="minigame-note">El escenario del día 3 presenta tres anotaciones manuscritas y pide reconocer la frase que Mehmed conservó.</p></section>
           <div class="publishing-box"><div class="form-grid"><label>Fecha y hora de apertura<input id="edit-opens" type="datetime-local" step="60" aria-describedby="opens-help"></label>
           <label class="check-label"><input id="edit-published" type="checkbox"> Publicar cuando llegue la fecha indicada</label></div>
           <p id="opens-help">La fecha y la hora se interpretan según la zona horaria de tu ordenador. Puedes guardar cualquier historia como borrador. Solo será visible cuando esté publicada y haya llegado su fecha de apertura.</p></div>
@@ -130,7 +131,7 @@
     <button class="modal-close" type="button" data-close="reader-preview-modal" aria-label="Cerrar">×</button>
     <p class="story-day" id="preview-day"></p><h2 id="reader-preview-title"></h2><p class="story-act" id="preview-act"></p>
     <div class="previous-synopsis-wrap hidden" id="preview-synopsis-wrap"><button class="synopsis-toggle" id="preview-synopsis-toggle" type="button" aria-expanded="false">☷ Sinopsis del día anterior</button><aside class="previous-synopsis hidden" id="preview-synopsis"></aside></div>
-    <div class="story-divider">❧</div><div class="story-copy" id="preview-copy"></div><p class="story-endmark">✦</p>
+    <div class="story-divider">❧</div><div class="story-copy" id="preview-copy"></div><div id="preview-minigame"></div><p class="story-endmark">✦</p>
   </article>
 </div>
 <script type="module" src="./app.js"></script>

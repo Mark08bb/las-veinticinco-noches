@@ -4,7 +4,7 @@ const PUBLIC_KEY = "sb_publishable_-G67yTfIxDqLaLJS5XFgTA_e8ADvn3h";
 const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/editor-desk`;
 const supabase = createClient(SUPABASE_URL, PUBLIC_KEY);
 const $ = id => document.getElementById(id);
-let availableStories = [], editorStories = [], selectedDay = 1, currentReadingStory = null;
+let availableStories = [], editorStories = [], selectedDay = 1, currentReadingStory = null, minigameConfigs = {};
 let editorToken = sessionStorage.getItem("editor-session") || "";
 const pad = n => String(n).padStart(2, "0");
 const dateLabel = v => new Intl.DateTimeFormat("es-ES", {dateStyle:"long",timeStyle:"short"}).format(new Date(v));
@@ -34,7 +34,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideModal("story-mo
 async function loadCalendar(){
   try{
     const {data,error}=await supabase.from("stories").select("day_number,title,act,synopsis,body,image_url,opens_at").order("day_number");
-    if(error)throw error; availableStories=data||[]; renderCalendar();
+    if(error)throw error; availableStories=data||[];
+    const games=await supabase.from("story_minigames").select("day_number,scenario_key,enabled");
+    if(!games.error)minigameConfigs=Object.fromEntries((games.data||[]).map(g=>[g.day_number,g]));
+    renderCalendar();
   }catch(err){$("calendar").innerHTML='<p class="loading-note">El manuscrito no ha podido abrirse. Inténtalo de nuevo dentro de un momento.</p>';console.error(err);}
 }
 const ACTS = [
@@ -130,12 +133,24 @@ function safeStoryHtml(raw){
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+function resetAnnotationGame(host, enabled){
+ host.replaceChildren(); if(!enabled)return;
+ const section=document.createElement("section");section.className="annotation-game";
+ section.innerHTML=`<p class="game-eyebrow">Una página olvidada · Galata</p><h3>Las anotaciones de la muchacha</h3><p class="game-intro">He conservado algunas palabras de aquella muchacha. Tres anotaciones han llegado hasta mis manos. Pero hay una que todavía recuerdo con especial claridad. ¿Sabrías reconocerla?</p><div class="annotation-options"><button type="button" data-answer="wrong"> <span class="annotation-mark">I</span><span>«No estoy segura de que el libro comparta mi opinión».</span></button><button type="button" data-answer="wrong"><span class="annotation-mark">II</span><span>«Algunas personas escriben mejor de lo que viven».</span></button><button type="button" data-answer="correct"><span class="annotation-mark">III</span><span>«A veces uno empieza buscando una cosa y termina encontrando otra».</span></button></div><p class="annotation-feedback" aria-live="polite"></p>`;
+ const feedback=section.querySelector(".annotation-feedback");
+ section.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{
+  section.querySelectorAll("button").forEach(b=>b.classList.remove("chosen"));btn.classList.add("chosen");
+  if(btn.dataset.answer==="correct"){feedback.textContent="Sí... Esa era. No sé por qué la conservé durante tanto tiempo. Quizá algunas palabras encuentran un lugar en nosotros antes de que sepamos por qué.";section.querySelectorAll("button").forEach(b=>b.disabled=true);}
+  else feedback.textContent="No exactamente. Aunque reconozco que cualquiera de esas frases podría haberme hecho sonreír. Inténtalo otra vez.";
+ }));host.append(section);
+}
 async function openStory(story, recordOpening=true){
   currentReadingStory=story;
   if(recordOpening){const {error}=await supabase.from("story_openings").insert({day_number:story.day_number});if(error)console.warn("No se pudo registrar la apertura:",error.message);}
   $("story-day").textContent=`Puerta ${pad(story.day_number)} · ${story.act||"Un relato"}`;
   $("story-title").textContent=story.title;$("story-act").textContent="";
   const copy=$("story-copy");copy.innerHTML=safeStoryHtml(story.body||"Esta puerta ya está abierta, pero Mehmed todavía no ha terminado de copiar su historia.");
+  resetAnnotationGame($("story-minigame"), minigameConfigs[story.day_number]?.scenario_key==="day3_annotations" && minigameConfigs[story.day_number]?.enabled);
   if(story.image_url){
     const img=document.createElement("img");img.src=story.image_url;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";copy.prepend(img);
   }
@@ -172,6 +187,7 @@ async function loadEditor(){
   try{
     const r=await editorRequest("list");
     editorStories=(r.stories||[]).sort((a,b)=>a.day_number-b.day_number);
+    minigameConfigs=Object.fromEntries((r.minigames||[]).map(g=>[g.day_number,g]));
     $("editor-login").classList.add("hidden");
     $("editor-workspace").classList.remove("hidden");
     if(!editorStories.some(s=>s.day_number===selectedDay))selectedDay=1;
@@ -198,7 +214,7 @@ function renderEditorDoorList(){
 function fillEditor(){
   const s=editorStories.find(x=>x.day_number===selectedDay);if(!s)return;
   $("edit-title").value=s.title||"";$("edit-act").value=s.act||"";$("edit-synopsis").value=s.synopsis||"";$("edit-body").innerHTML=s.body||"";
-  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";
+  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.toggle("hidden",selectedDay!==3);
 }
 
 function setImagePreview(url){
@@ -243,6 +259,7 @@ function renderAuthorPreview(story){
   $("preview-act").textContent=story.act||"";
   const copy=$("preview-copy");copy.innerHTML=safeStoryHtml(story.body||"<p>El relato aparecerá aquí cuando comiences a escribirlo…</p>");
   if(story.image_url){const img=document.createElement("img");img.src=story.image_url;img.alt="Ilustración del relato";img.loading="lazy";copy.prepend(img);}
+  resetAnnotationGame($("preview-minigame"), story.day_number===3 && $("edit-minigame").value==="day3_annotations");
   const previous=editorStories.find(s=>s.day_number===story.day_number-1&&s.is_published&&s.synopsis);
   const wrap=$("preview-synopsis-wrap"),panel=$("preview-synopsis"),toggle=$("preview-synopsis-toggle");
   if(previous){wrap.classList.remove("hidden");panel.classList.add("hidden");panel.textContent=previous.synopsis;toggle.textContent=`☷ Sinopsis del día ${previous.day_number}`;toggle.setAttribute("aria-expanded","false");}else{wrap.classList.add("hidden");panel.classList.add("hidden");}
@@ -263,6 +280,7 @@ $("story-form").addEventListener("submit",async e=>{
     const opensAt=localInputToIso($("edit-opens").value);
     const r=await editorRequest("save",{day_number:selectedDay,title:$("edit-title").value,act:$("edit-act").value,synopsis:$("edit-synopsis").value,body:$("edit-body").innerHTML,image_url:$("edit-image").value||null,opens_at:opensAt,is_published:$("edit-published").checked});
     editorStories=editorStories.map(s=>s.day_number===selectedDay?r.story:s);renderEditorDoorList();
+    if(selectedDay===3){const scenario=$("edit-minigame").value;const g=await editorRequest("save-minigame",{day_number:3,scenario_key:scenario,enabled:!!scenario});if(scenario)minigameConfigs[3]={day_number:3,scenario_key:scenario,enabled:true};else delete minigameConfigs[3];}
     $("save-status").textContent="La puerta se ha guardado correctamente.";await loadCalendar();
   }catch(err){$("save-status").textContent=err.message;}
 });
