@@ -221,15 +221,25 @@ $("format-block").addEventListener("change",e=>{
  $("edit-body").focus();
  document.execCommand("formatBlock",false,e.target.value);
 });
+let previewStories=[];let previewIndex=0;
+function renderAuthorPreview(story){
+  $("preview-day").textContent=`Puerta ${pad(story.day_number)}`;
+  $("reader-preview-title").textContent=story.title||"Una historia de Mehmed";
+  $("preview-act").textContent=story.act||"";
+  const copy=$("preview-copy");copy.innerHTML=safeStoryHtml(story.body||"<p>El relato aparecerá aquí cuando comiences a escribirlo…</p>");
+  if(story.image_url){const img=document.createElement("img");img.src=story.image_url;img.alt="Ilustración del relato";img.loading="lazy";copy.prepend(img);}
+  const previous=editorStories.find(s=>s.day_number===story.day_number-1&&s.is_published&&s.synopsis);
+  const wrap=$("preview-synopsis-wrap"),panel=$("preview-synopsis"),toggle=$("preview-synopsis-toggle");
+  if(previous){wrap.classList.remove("hidden");panel.classList.add("hidden");panel.textContent=previous.synopsis;toggle.textContent=`☷ Sinopsis del día ${previous.day_number}`;toggle.setAttribute("aria-expanded","false");}else{wrap.classList.add("hidden");panel.classList.add("hidden");}
+  $("preview-prev").disabled=previewIndex<=0;$("preview-next").disabled=previewIndex>=previewStories.length-1;
+}
+$("preview-prev").addEventListener("click",()=>{if(previewIndex>0)renderAuthorPreview(previewStories[--previewIndex]);});
+$("preview-next").addEventListener("click",()=>{if(previewIndex<previewStories.length-1)renderAuthorPreview(previewStories[++previewIndex]);});
+$("preview-synopsis-toggle").addEventListener("click",()=>{const p=$("preview-synopsis"),b=$("preview-synopsis-toggle"),open=p.classList.contains("hidden");p.classList.toggle("hidden",!open);b.setAttribute("aria-expanded",String(open));});
 $("reader-preview-button").addEventListener("click",()=>{
-  const title=$("edit-title").value.trim()||"Una historia de Mehmed";
-  $("preview-day").textContent=`Puerta ${pad(selectedDay)}`;
-  $("reader-preview-title").textContent=title;
-  $("preview-act").textContent=$("edit-act").value.trim();
-  const copy=$("preview-copy");copy.innerHTML=safeStoryHtml($("edit-body").innerHTML||"<p>El relato aparecerá aquí cuando comiences a escribirlo…</p>");
-  const imageUrl=$("edit-image").value.trim();
-  if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="Ilustración del relato";img.loading="lazy";copy.prepend(img);}
-  showModal("reader-preview-modal");
+  const current={day_number:selectedDay,title:$("edit-title").value.trim()||"Una historia de Mehmed",act:$("edit-act").value.trim(),body:$("edit-body").innerHTML,image_url:$("edit-image").value.trim()};
+  previewStories=editorStories.filter(s=>s.is_published&&s.title&&s.body).filter(s=>s.day_number!==selectedDay).concat([current]).sort((a,b)=>a.day_number-b.day_number);
+  previewIndex=previewStories.findIndex(s=>s.day_number===selectedDay);renderAuthorPreview(previewStories[previewIndex]);showModal("reader-preview-modal");
 });
 
 $("story-form").addEventListener("submit",async e=>{

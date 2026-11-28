@@ -125,8 +125,11 @@
 
 <div class="modal-backdrop reader-preview-backdrop hidden" id="reader-preview-modal" role="dialog" aria-modal="true" aria-labelledby="reader-preview-title">
   <article class="story-sheet reader-preview-sheet">
+    <button class="story-nav story-nav-prev" id="preview-prev" type="button" aria-label="Relato anterior" title="Relato anterior">‹</button>
+    <button class="story-nav story-nav-next" id="preview-next" type="button" aria-label="Relato siguiente" title="Relato siguiente">›</button>
     <button class="modal-close" type="button" data-close="reader-preview-modal" aria-label="Cerrar">×</button>
     <p class="story-day" id="preview-day"></p><h2 id="reader-preview-title"></h2><p class="story-act" id="preview-act"></p>
+    <div class="previous-synopsis-wrap hidden" id="preview-synopsis-wrap"><button class="synopsis-toggle" id="preview-synopsis-toggle" type="button" aria-expanded="false">☷ Sinopsis del día anterior</button><aside class="previous-synopsis hidden" id="preview-synopsis"></aside></div>
     <div class="story-divider">❧</div><div class="story-copy" id="preview-copy"></div><p class="story-endmark">✦</p>
   </article>
 </div>
