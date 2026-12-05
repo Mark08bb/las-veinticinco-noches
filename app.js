@@ -141,21 +141,36 @@ function resetAnnotationGame(host, enabled){
 function resetSinjarGame(host,enabled){
  host.replaceChildren();if(!enabled)return;
  const section=document.createElement("section");section.className="annotation-game sinjar-game";
- section.innerHTML=`<p class="game-eyebrow">Escenario 5 · La medida del mundo · Llanura de Sinjar</p><h3>Una sombra, dos observaciones</h3><p class="game-intro">Los astrónomos han plantado una estaca para observar el Sol. Ajusta la altura aparente del Sol y observa cómo cambia la sombra; después, compara las notas de los dos equipos.</p>
+ section.innerHTML=`<p class="game-eyebrow">Escenario 5 · La medida del mundo · Llanura de Sinjar</p>
+ <h3>Persigue la sombra</h3>
+ <p class="game-intro">Los astrónomos necesitan observar cómo cambia una sombra durante el día. ¡Ayúdales! Pulsa los botones para mover el Sol y fíjate en la estaca.</p>
+ <div class="sinjar-step" aria-live="polite"><span class="sinjar-step-number">1</span><span><strong>Primero, observa.</strong> La sombra está junto a la estaca.</span></div>
  <div class="sinjar-plate">
-  <img src="./sinjar-expedition.webp" alt="Ilustración de una expedición astronómica en la llanura de Sinjar, con observadores, estacas y un astrolabio" loading="lazy">
-  <div class="sinjar-shadow" aria-hidden="true"></div>
+  <img src="./sinjar-expedition.webp" alt="Miniatura ilustrada de astrónomos observando el Sol en la llanura de Sinjar" loading="lazy">
+  <div class="sinjar-sun" aria-hidden="true">☼</div>
+  <div class="sinjar-sun-rays" aria-hidden="true"></div>
   <div class="sinjar-stick" aria-hidden="true"></div>
-  <div class="sinjar-angle-label" aria-live="polite">Altura del Sol: 45°</div>
-  <div class="sinjar-caption">Llanura de Sinjar · observación del mediodía</div>
+  <div class="sinjar-shadow" aria-hidden="true"></div>
+  <div class="sinjar-shadow-tip" aria-hidden="true">✦</div>
+  <div class="sinjar-angle-label" aria-live="polite">Sol a media altura</div>
+  <div class="sinjar-caption">Llanura de Sinjar · cuaderno de observación</div>
+  <div class="sinjar-ground-mark" aria-hidden="true">MARCA DE MEDICIÓN</div>
  </div>
- <div class="sinjar-controls"><label for="sinjar-sun-range">Altura aparente del Sol <output class="sinjar-angle-output" for="sinjar-sun-range">45°</output></label><input id="sinjar-sun-range" class="sinjar-range" type="range" min="20" max="75" value="45" step="1"><div class="sinjar-range-ends"><span>Más bajo</span><span>Más alto</span></div><p class="sinjar-hint">Prueba distintas posiciones: cuanto más alto está el Sol, más corta se vuelve la sombra.</p><button type="button" class="sinjar-compare">Comparar las observaciones ✧</button></div>
- <div class="sinjar-results" hidden aria-live="polite"><div class="sinjar-result-heading">Cuaderno de campo · dos equipos</div><div class="sinjar-team-notes"><p><span>Equipo oriental</span><strong>Una medida ligeramente distinta</strong></p><p><span>Equipo occidental</span><strong>Una segunda estimación</strong></p></div><p class="sinjar-conclusion">Las cifras no coinciden exactamente. Los astrónomos vuelven a revisar las anotaciones, los recorridos y los cálculos antes de sacar una conclusión.</p><div class="sinjar-final-note">«Una respuesta merece confianza cuando podemos explicar cómo la hemos obtenido».</div></div>`;
- const range=section.querySelector(".sinjar-range"),shadow=section.querySelector(".sinjar-shadow"),angle=section.querySelector(".sinjar-angle-output"),label=section.querySelector(".sinjar-angle-label"),results=section.querySelector(".sinjar-results");
- function update(){const v=Number(range.value);angle.textContent=`${v}°`;label.textContent=`Altura del Sol: ${v}°`;const progress=(v-20)/55;shadow.style.width=`${Math.max(14,86-progress*68)}%`;shadow.style.opacity=String(.5+progress*.35);}
- range.addEventListener("input",()=>{update();results.hidden=true;});
- section.querySelector(".sinjar-compare").addEventListener("click",()=>{results.hidden=false;section.querySelector(".sinjar-compare").textContent="Observaciones comparadas ✓";results.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});});
- update();host.append(section);
+ <div class="sinjar-controls">
+  <p class="sinjar-instruction">¿Qué quieres hacer con el Sol?</p>
+  <div class="sinjar-move-buttons"><button type="button" class="sinjar-move" data-move="down"><span aria-hidden="true">☀ ↓</span><strong>Bajarlo</strong><small>La sombra se alarga</small></button><button type="button" class="sinjar-move" data-move="up"><span aria-hidden="true">☀ ↑</span><strong>Subirlo</strong><small>La sombra se acorta</small></button></div>
+  <div class="sinjar-shadow-reading"><span>Longitud de la sombra</span><strong class="sinjar-shadow-value">Media</strong><div class="sinjar-meter"><i></i></div></div>
+  <p class="sinjar-hint" aria-live="polite">Prueba a subir o bajar el Sol. Mira cómo responde la sombra sobre la arena.</p>
+  <button type="button" class="sinjar-compare" disabled>Comparar las observaciones <span aria-hidden="true">✧</span></button>
+ </div>
+ <div class="sinjar-results" hidden aria-live="polite"><div class="sinjar-result-heading">Cuaderno de campo · dos equipos</div><div class="sinjar-team-notes"><p><span>Equipo oriental</span><strong>42 pasos de sombra</strong><em>Primera observación</em></p><p><span>Equipo occidental</span><strong>39 pasos de sombra</strong><em>Segunda observación</em></p></div><div class="sinjar-compare-visual"><span class="sinjar-compare-line one"></span><span class="sinjar-compare-line two"></span><span class="sinjar-compare-caption">Dos medidas próximas, pero no idénticas.</span></div><p class="sinjar-conclusion">Los equipos vuelven a revisar la posición de las estacas y sus anotaciones. Comparar las observaciones les permite detectar pequeñas diferencias y acercarse a una medida más fiable.</p><div class="sinjar-final-note">«El mundo no se deja medir de una sola mirada. Por eso volvemos a observar».</div><button type="button" class="sinjar-again">Volver a jugar ↺</button></div>`;
+ const sun=section.querySelector(".sinjar-sun"),rays=section.querySelector(".sinjar-sun-rays"),shadow=section.querySelector(".sinjar-shadow"),tip=section.querySelector(".sinjar-shadow-tip"),label=section.querySelector(".sinjar-angle-label"),value=section.querySelector(".sinjar-shadow-value"),meter=section.querySelector(".sinjar-meter i"),hint=section.querySelector(".sinjar-hint"),compare=section.querySelector(".sinjar-compare"),results=section.querySelector(".sinjar-results"),step=section.querySelector(".sinjar-step");
+ let level=1,changed=false;
+ function paint(){const positions=[{x:19,y:23,w:58,word:"Larga",label:"Sol bajo"},{x:49,y:12,w:34,word:"Media",label:"Sol a media altura"},{x:79,y:6,w:16,word:"Corta",label:"Sol alto"}];const p=positions[level];sun.style.left=p.x+"%";sun.style.top=p.y+"%";rays.style.left=p.x+"%";rays.style.top=p.y+"%";shadow.style.width=p.w+"%";tip.style.left=`${33+p.w}%`;label.textContent=p.label;value.textContent=p.word;meter.style.width=["88%","56%","25%"][level];section.querySelectorAll(".sinjar-move").forEach(btn=>{btn.disabled=(btn.dataset.move==="up"&&level===2)||(btn.dataset.move==="down"&&level===0);});}
+ section.querySelectorAll(".sinjar-move").forEach(btn=>btn.addEventListener("click",()=>{level=Math.max(0,Math.min(2,level+(btn.dataset.move==="up"?1:-1)));changed=true;paint();hint.textContent=level===0?"¡Mira qué larga! Con el Sol bajo, la sombra se estira por la arena.":level===2?"¡Ahora es mucho más corta! Cuando el Sol sube, la sombra se recoge.":"Has cambiado la altura del Sol. Observa cómo la sombra también cambia.";step.innerHTML='<span class="sinjar-step-number">2</span><span><strong>¡Lo has visto!</strong> La sombra cambia cuando cambia la altura del Sol.</span>';compare.disabled=!changed;}));
+ compare.addEventListener("click",()=>{results.hidden=false;compare.textContent="Observaciones comparadas ✓";step.innerHTML='<span class="sinjar-step-number">3</span><span><strong>Ahora, compara.</strong> Dos equipos han anotado medidas parecidas, pero no iguales.</span>';results.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});});
+ section.querySelector(".sinjar-again").addEventListener("click",()=>{level=1;changed=false;results.hidden=true;compare.disabled=true;compare.innerHTML='Comparar las observaciones <span aria-hidden="true">✧</span>';hint.textContent="Prueba a subir o bajar el Sol. Mira cómo responde la sombra sobre la arena.";step.innerHTML='<span class="sinjar-step-number">1</span><span><strong>Primero, observa.</strong> La sombra está junto a la estaca.</span>';paint();});
+ paint();host.append(section);
 }
 
 function resetGazelleGame(host,enabled){
