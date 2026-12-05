@@ -137,6 +137,27 @@ function resetAnnotationGame(host, enabled){
   else feedback.textContent="No exactamente. Aunque reconozco que cualquiera de esas frases podría haberme hecho sonreír. Inténtalo otra vez.";
  }));host.append(section);
 }
+
+function resetSinjarGame(host,enabled){
+ host.replaceChildren();if(!enabled)return;
+ const section=document.createElement("section");section.className="annotation-game sinjar-game";
+ section.innerHTML=`<p class="game-eyebrow">Escenario 5 · La medida del mundo · Llanura de Sinjar</p><h3>Una sombra, dos observaciones</h3><p class="game-intro">Los astrónomos han plantado una estaca para observar el Sol. Ajusta la altura aparente del Sol y observa cómo cambia la sombra; después, compara las notas de los dos equipos.</p>
+ <div class="sinjar-plate">
+  <img src="./sinjar-expedition.webp" alt="Ilustración de una expedición astronómica en la llanura de Sinjar, con observadores, estacas y un astrolabio" loading="lazy">
+  <div class="sinjar-shadow" aria-hidden="true"></div>
+  <div class="sinjar-stick" aria-hidden="true"></div>
+  <div class="sinjar-angle-label" aria-live="polite">Altura del Sol: 45°</div>
+  <div class="sinjar-caption">Llanura de Sinjar · observación del mediodía</div>
+ </div>
+ <div class="sinjar-controls"><label for="sinjar-sun-range">Altura aparente del Sol <output class="sinjar-angle-output" for="sinjar-sun-range">45°</output></label><input id="sinjar-sun-range" class="sinjar-range" type="range" min="20" max="75" value="45" step="1"><div class="sinjar-range-ends"><span>Más bajo</span><span>Más alto</span></div><p class="sinjar-hint">Prueba distintas posiciones: cuanto más alto está el Sol, más corta se vuelve la sombra.</p><button type="button" class="sinjar-compare">Comparar las observaciones ✧</button></div>
+ <div class="sinjar-results" hidden aria-live="polite"><div class="sinjar-result-heading">Cuaderno de campo · dos equipos</div><div class="sinjar-team-notes"><p><span>Equipo oriental</span><strong>Una medida ligeramente distinta</strong></p><p><span>Equipo occidental</span><strong>Una segunda estimación</strong></p></div><p class="sinjar-conclusion">Las cifras no coinciden exactamente. Los astrónomos vuelven a revisar las anotaciones, los recorridos y los cálculos antes de sacar una conclusión.</p><div class="sinjar-final-note">«Una respuesta merece confianza cuando podemos explicar cómo la hemos obtenido».</div></div>`;
+ const range=section.querySelector(".sinjar-range"),shadow=section.querySelector(".sinjar-shadow"),angle=section.querySelector(".sinjar-angle-output"),label=section.querySelector(".sinjar-angle-label"),results=section.querySelector(".sinjar-results");
+ function update(){const v=Number(range.value);angle.textContent=`${v}°`;label.textContent=`Altura del Sol: ${v}°`;const progress=(v-20)/55;shadow.style.width=`${Math.max(14,86-progress*68)}%`;shadow.style.opacity=String(.5+progress*.35);}
+ range.addEventListener("input",()=>{update();results.hidden=true;});
+ section.querySelector(".sinjar-compare").addEventListener("click",()=>{results.hidden=false;section.querySelector(".sinjar-compare").textContent="Observaciones comparadas ✓";results.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});});
+ update();host.append(section);
+}
+
 function resetGazelleGame(host,enabled){
  host.replaceChildren();if(!enabled)return;
  const section=document.createElement("section");section.className="annotation-game gazelle-game cabinet-game";
@@ -180,6 +201,7 @@ async function openStory(story, recordOpening=true){
   const game=minigameConfigs[story.day_number],gameHost=$("story-minigame");
   if(game?.enabled&&game.scenario_key==="day3_annotations")resetAnnotationGame(gameHost,true);
   else if(game?.enabled&&game.scenario_key==="day4_gazelle_audit")resetGazelleGame(gameHost,true);
+  else if(game?.enabled&&game.scenario_key==="day5_sinjar_measurement")resetSinjarGame(gameHost,true);
   else gameHost.replaceChildren();
   if(story.image_url){
     const img=document.createElement("img");img.src=story.image_url;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";copy.prepend(img);
@@ -244,10 +266,10 @@ function renderEditorDoorList(){
 function fillEditor(){
   const s=editorStories.find(x=>x.day_number===selectedDay);if(!s)return;
   $("edit-title").value=s.title||"";$("edit-act").value=s.act||"";$("edit-synopsis").value=s.synopsis||"";$("edit-body").innerHTML=s.body||"";
-  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.remove("hidden");const selectedScenario=$("edit-minigame").value;$("minigame-note").textContent=selectedScenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":selectedScenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";
+  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.remove("hidden");const selectedScenario=$("edit-minigame").value;$("minigame-note").textContent=selectedScenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":selectedScenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":selectedScenario==="day5_sinjar_measurement"?"Escenario 5 · La medida del mundo. Mover el Sol, observar una sombra y comparar dos mediciones.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";
 }
 
-$("edit-minigame").addEventListener("change",()=>{const scenario=$("edit-minigame").value;$("minigame-note").textContent=scenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":scenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";});
+$("edit-minigame").addEventListener("change",()=>{const scenario=$("edit-minigame").value;$("minigame-note").textContent=scenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":scenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":scenario==="day5_sinjar_measurement"?"Escenario 5 · La medida del mundo. Mover el Sol, observar una sombra y comparar dos mediciones.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";});
 
 function setImagePreview(url){
  const wrap=$("image-preview-wrap"),img=$("image-preview");
@@ -294,6 +316,7 @@ function renderAuthorPreview(story){
   const previewGame=$("preview-minigame"),scenario=$("edit-minigame").value;
   if(scenario==="day3_annotations")resetAnnotationGame(previewGame,true);
   else if(scenario==="day4_gazelle_audit")resetGazelleGame(previewGame,true);
+  else if(scenario==="day5_sinjar_measurement")resetSinjarGame(previewGame,true);
   else previewGame.replaceChildren();
   const previous=editorStories.find(s=>s.day_number===story.day_number-1&&s.is_published&&s.synopsis);
   const wrap=$("preview-synopsis-wrap"),panel=$("preview-synopsis"),toggle=$("preview-synopsis-toggle");

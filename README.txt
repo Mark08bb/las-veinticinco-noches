@@ -107,3 +107,12 @@ ACTUALIZACIÓN: ADJUNTAR IMÁGENES DESDE EL ORDENADOR
 RECURSO INTERACTIVO — DÍA 3
 En el escritorio privado, al seleccionar la puerta 3 aparece el apartado «Recurso interactivo». Elige «Escenario del día 3 · La página olvidada» y guarda los cambios. La actividad se añade al final del relato. El botón «Previsualizar como lectora» muestra el mismo minijuego para probarlo antes de publicar.
 La actividad ofrece tres anotaciones y se reinicia cada vez que se abre el relato: no conserva aciertos ni selecciones entre aperturas. El catálogo de minijuegos está preparado para ampliarse desde el escritorio en futuras versiones.
+
+RECURSO INTERACTIVO — ESCENARIO 5 · LA MEDIDA DEL MUNDO
+- Se incorpora una experiencia visual breve para el relato «Los hombres que midieron la Tierra».
+- La lectora ajusta la altura aparente del Sol con un control deslizante y observa cómo cambia la longitud de la sombra.
+- Al comparar las observaciones, aparecen las notas de los dos equipos y la necesidad de revisar las diferencias.
+- Incluye una ilustración original de la expedición en la llanura de Sinjar (sin textos incrustados, para mantener legibles los controles en móvil).
+- El escenario se puede asignar desde el selector «Recurso interactivo» del escritorio privado a cualquier jornada.
+- Clave técnica: day5_sinjar_measurement.
+- La función Supabase editor-desk se ha actualizado a la versión 10 para aceptar esta nueva clave; conserva la autenticación y los demás comportamientos existentes.
