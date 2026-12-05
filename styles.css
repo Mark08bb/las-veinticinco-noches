@@ -1553,3 +1553,45 @@ body:before {
 @keyframes sinjar-appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.sinjar-plate{border-width:4px}.sinjar-angle-label{top:6px;left:6px;font-size:.65rem}.sinjar-caption{right:5px;bottom:5px;font-size:.64rem}.sinjar-controls,.sinjar-results{padding:13px}.sinjar-team-notes{grid-template-columns:1fr}.sinjar-stick{width:3px}}
 @media(prefers-reduced-motion:reduce){.sinjar-shadow,.sinjar-compare{transition:none}.sinjar-results{animation:none}}
+
+/* Escenario 5 · interacción guiada y animada */
+.sinjar-game .sinjar-step{display:flex;align-items:center;gap:11px;max-width:760px;margin:14px auto;padding:10px 13px;background:#f3e8d2;border:1px solid #c6ad7d;color:#384354;font:1rem/1.35 "EB Garamond",Georgia,serif}
+.sinjar-step-number{display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:50%;background:#344b5b;color:#f7e6bd;font:700 .9rem Georgia,serif}
+.sinjar-plate{border-radius:3px}
+.sinjar-sun{left:49%;top:12%;font-size:clamp(2.5rem,7vw,4.7rem);animation:sinjar-sun-float 3.2s ease-in-out infinite;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1)}
+.sinjar-sun-rays{position:absolute;z-index:1;left:49%;top:12%;width:clamp(3.5rem,9vw,6rem);aspect-ratio:1;border:1px solid #ffdf91a8;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 9px #ffe4a020,0 0 0 19px #ffe4a012;pointer-events:none;animation:sinjar-rays 3s ease-in-out infinite}
+.sinjar-shadow{height:6px;bottom:22.5%;left:33.3%;background:linear-gradient(90deg,#302b2a,#302b2a99 70%,#302b2a00);transform:rotate(0deg);filter:blur(.8px);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.sinjar-shadow-tip{position:absolute;z-index:3;left:67%;bottom:21.5%;color:#f4d28a;text-shadow:0 1px 5px #342719;font-size:1.15rem;transition:left .7s cubic-bezier(.2,.8,.2,1);animation:sinjar-tip-pulse 1.8s ease-in-out infinite}
+.sinjar-ground-mark{position:absolute;left:33%;bottom:13%;padding:3px 6px;background:#f4e3bfdd;color:#5e4b31;border:1px dashed #9c7d4b;font:.52rem Georgia,serif;letter-spacing:.08em}
+.sinjar-controls{border-radius:3px}
+.sinjar-instruction{text-align:center;margin:0 0 12px;color:#4a4b47;font:italic 1.08rem "Cormorant Garamond",Georgia,serif}
+.sinjar-move-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sinjar-move{min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 8px;border:1px solid #bba477;background:linear-gradient(145deg,#fff8e9,#e8d9b9);color:#354456;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.sinjar-move span{font-size:1.35rem;color:#9b7840}
+.sinjar-move strong{font:600 1.02rem "Cormorant Garamond",Georgia,serif}
+.sinjar-move small{font:.76rem Georgia,serif;color:#766a55}
+.sinjar-move:active{transform:scale(.97)}
+.sinjar-move:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.4)}
+.sinjar-shadow-reading{margin:15px 0 7px;display:flex;align-items:center;gap:12px;color:#6b604e;font:.82rem Georgia,serif}
+.sinjar-shadow-reading strong{min-width:52px;color:#8b6a37;font:600 .92rem Georgia,serif}
+.sinjar-meter{height:7px;flex:1;background:#d3c3a4;border-radius:9px;overflow:hidden}
+.sinjar-meter i{display:block;width:56%;height:100%;border-radius:9px;background:linear-gradient(90deg,#a17b42,#d7b76f);transition:width .65s ease}
+.sinjar-hint{min-height:2.6em;margin:10px 0 13px}
+.sinjar-compare{min-width:min(100%,290px);border-radius:2px}
+.sinjar-compare:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.sinjar-team-notes p{position:relative;overflow:hidden;animation:sinjar-note-in .55s both}
+.sinjar-team-notes p:nth-child(2){animation-delay:.18s}
+.sinjar-team-notes em{display:block;margin-top:5px;color:#8c7856;font:italic .78rem Georgia,serif}
+.sinjar-compare-visual{position:relative;height:54px;margin:13px 0 6px;padding:7px 12px;background:#eee3cd;border:1px solid #d2c09b;overflow:hidden}
+.sinjar-compare-line{position:absolute;left:12px;height:5px;border-radius:5px;background:#9c7944;animation:sinjar-line-grow .8s ease both}
+.sinjar-compare-line.one{top:15px;width:78%}
+.sinjar-compare-line.two{top:31px;width:72%;background:#526d78;animation-delay:.2s}
+.sinjar-compare-caption{position:absolute;right:9px;bottom:2px;padding:0 3px;background:#eee3cd;color:#756348;font:.62rem Georgia,serif}
+.sinjar-again{display:block;margin:13px auto 0;padding:8px 15px;border:1px solid #a68a5b;background:#344b5b;color:#f6e8ca;font:1rem "Cormorant Garamond",Georgia,serif;cursor:pointer}
+@keyframes sinjar-sun-float{0%,100%{filter:drop-shadow(0 0 7px #ffe5a0);transform:translate(-50%,-50%)}50%{filter:drop-shadow(0 0 17px #ffe5a0);transform:translate(-50%,-54%)}}
+@keyframes sinjar-rays{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.92)}50%{opacity:.9;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes sinjar-tip-pulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes sinjar-note-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sinjar-line-grow{from{width:0}to{width:78%}}
+@media(max-width:600px){.sinjar-move-buttons{gap:8px}.sinjar-move{min-height:88px}.sinjar-shadow-reading{flex-wrap:wrap}.sinjar-shadow-reading>span{width:100%}.sinjar-ground-mark{font-size:.42rem}}
+@media(prefers-reduced-motion:reduce){.sinjar-sun,.sinjar-sun-rays,.sinjar-shadow-tip,.sinjar-move,.sinjar-team-notes p,.sinjar-compare-line{animation:none!important;transition:none!important}}
