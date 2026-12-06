@@ -173,6 +173,58 @@ function resetSinjarGame(host,enabled){
  paint();host.append(section);
 }
 
+
+function resetRima21Game(host,enabled){
+ host.replaceChildren();if(!enabled)return;
+ const section=document.createElement("section");section.className="annotation-game rima21-game";
+ section.innerHTML=`<p class="game-eyebrow">Escenario 6 · El poema escondido</p>
+ <h3>Una hoja entre las páginas</h3>
+ <p class="game-intro">Entre las páginas del manuscrito hay una pequeña hoja cosida a mano. La tinta parece haberse apagado con el tiempo. Acércala a la lámpara y frota suavemente el papel para descubrir lo que Mehmed escribió en ella.</p>
+ <div class="rima21-manuscript" aria-label="Manuscrito abierto con una pequeña hoja cosida entre sus páginas">
+  <div class="rima21-open-book">
+   <div class="rima21-book-page rima21-left-page" aria-hidden="true"><span class="rima21-page-script"></span><span class="rima21-page-script short"></span><span class="rima21-page-script"></span><span class="rima21-page-script medium"></span><span class="rima21-page-script short"></span><span class="rima21-page-script"></span></div>
+   <div class="rima21-insert-leaf">
+    <div class="rima21-stitch-edge" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="rima21-leaf-paper">
+     <div class="rima21-leaf-heading">— hoja intercalada —</div>
+     <div class="rima21-poem" aria-live="polite">
+      <span>¿Qué es poesía?, dices mientras clavas</span>
+      <span>en mi pupila tu pupila azul.</span>
+      <span>¿Qué es poesía? ¿Y tú me lo preguntas?</span>
+      <span class="rima21-last-line">Poesía... eres tú.</span>
+     </div>
+     <canvas class="rima21-dust" aria-label="Frota la hoja para retirar el polvo y revelar la escritura"></canvas>
+     <span class="rima21-rub-hint" aria-hidden="true">Frota la hoja</span>
+    </div>
+   </div>
+   <div class="rima21-book-page rima21-right-page" aria-hidden="true"><span class="rima21-page-script"></span><span class="rima21-page-script medium"></span><span class="rima21-page-script"></span><span class="rima21-page-script short"></span><span class="rima21-page-script"></span><span class="rima21-page-script medium"></span></div>
+  </div>
+  <div class="rima21-page-foot"><span>El hilo atraviesa el pliegue y sujeta la hoja al cuaderno</span><span>✦</span></div>
+ </div>
+ <div class="rima21-progress" aria-live="polite"><span class="rima21-progress-track"><i></i></span><span class="rima21-progress-label">La escritura apenas se distingue</span></div>
+ <div class="rima21-actions"><button type="button" class="rima21-reveal">Acercar a la lámpara</button><button type="button" class="rima21-reset">Volver a cubrir la hoja ↺</button></div>
+ <p class="rima21-after" hidden>Mehmed reconoció la inclinación de aquellas letras y la manera de prolongar algunos trazos. Era su propia caligrafía. Sin embargo, no recordaba haber copiado aquel poema ni cuándo había cosido la hoja entre las páginas.</p>`;
+ const canvas=section.querySelector(".rima21-dust"),leaf=section.querySelector(".rima21-leaf-paper"),poem=section.querySelector(".rima21-poem"),progress=section.querySelector(".rima21-progress-track i"),label=section.querySelector(".rima21-progress-label"),after=section.querySelector(".rima21-after");
+ const ctx=canvas.getContext("2d");let drawing=false,cleared=0,done=false,last=null;
+ function paintDust(){
+  const rect=leaf.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation="source-over";
+  ctx.fillStyle="rgba(196,177,137,.97)";ctx.fillRect(0,0,rect.width,rect.height);
+  for(let i=0;i<Math.floor(rect.width*rect.height/16);i++){const x=Math.random()*rect.width,y=Math.random()*rect.height,r=Math.random()*1.25;ctx.fillStyle=Math.random()>.5?"rgba(116,91,54,.18)":"rgba(255,247,218,.25)";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle="rgba(120,91,52,.16)";ctx.lineWidth=1;for(let i=0;i<16;i++){const y=Math.random()*rect.height;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(rect.width,y+(Math.random()*5-2.5));ctx.stroke();}
+ }
+ function finish(){if(done)return;done=true;drawing=false;canvas.classList.add("is-cleared");poem.classList.add("is-revealed");progress.style.width="100%";label.textContent="La escritura ha quedado al descubierto";section.querySelector(".rima21-rub-hint").textContent="✦";after.hidden=false;section.querySelector(".rima21-reveal").disabled=true;}
+ function eraseAt(x,y){if(done)return;ctx.globalCompositeOperation="destination-out";ctx.beginPath();ctx.arc(x,y,23,0,Math.PI*2);ctx.fill();cleared+=1;const pct=Math.min(100,Math.round(cleared/30*100));progress.style.width=pct+"%";label.textContent=pct<35?"La tinta empieza a asomar…":pct<75?"Ya se distinguen algunos trazos…":"Casi puedes leerlo…";if(cleared>=30)finish();}
+ canvas.addEventListener("pointerdown",e=>{if(done)return;drawing=true;canvas.setPointerCapture?.(e.pointerId);const r=leaf.getBoundingClientRect();last={x:e.clientX-r.left,y:e.clientY-r.top};eraseAt(last.x,last.y);});
+ canvas.addEventListener("pointermove",e=>{if(!drawing||done)return;const r=leaf.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,dx=x-last.x,dy=y-last.y,steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/13));for(let i=1;i<=steps;i++)eraseAt(last.x+dx*i/steps,last.y+dy*i/steps);last={x,y};});
+ ["pointerup","pointercancel","lostpointercapture"].forEach(type=>canvas.addEventListener(type,()=>{drawing=false;last=null;}));
+ section.querySelector(".rima21-reveal").addEventListener("click",()=>{leaf.classList.add("is-lamp-lit");finish();});
+ section.querySelector(".rima21-reset").addEventListener("click",()=>{done=false;drawing=false;cleared=0;poem.classList.remove("is-revealed");canvas.classList.remove("is-cleared");leaf.classList.remove("is-lamp-lit");after.hidden=true;section.querySelector(".rima21-reveal").disabled=false;section.querySelector(".rima21-rub-hint").textContent="Frota la hoja";paintDust();progress.style.width="0%";label.textContent="La escritura apenas se distingue";});
+ const resizeObserver=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>{if(!done&&cleared===0)paintDust();}):null;resizeObserver?.observe(leaf);
+ host.append(section);paintDust();
+}
+
 function resetGazelleGame(host,enabled){
  host.replaceChildren();if(!enabled)return;
  const section=document.createElement("section");section.className="annotation-game gazelle-game cabinet-game";
@@ -217,6 +269,7 @@ async function openStory(story, recordOpening=true){
   if(game?.enabled&&game.scenario_key==="day3_annotations")resetAnnotationGame(gameHost,true);
   else if(game?.enabled&&game.scenario_key==="day4_gazelle_audit")resetGazelleGame(gameHost,true);
   else if(game?.enabled&&game.scenario_key==="day5_sinjar_measurement")resetSinjarGame(gameHost,true);
+  else if(game?.enabled&&game.scenario_key==="day6_rima21_reveal")resetRima21Game(gameHost,true);
   else gameHost.replaceChildren();
   if(story.image_url){
     const img=document.createElement("img");img.src=story.image_url;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";copy.prepend(img);
@@ -281,10 +334,10 @@ function renderEditorDoorList(){
 function fillEditor(){
   const s=editorStories.find(x=>x.day_number===selectedDay);if(!s)return;
   $("edit-title").value=s.title||"";$("edit-act").value=s.act||"";$("edit-synopsis").value=s.synopsis||"";$("edit-body").innerHTML=s.body||"";
-  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.remove("hidden");const selectedScenario=$("edit-minigame").value;$("minigame-note").textContent=selectedScenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":selectedScenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":selectedScenario==="day5_sinjar_measurement"?"Escenario 5 · La medida del mundo. Mover el Sol, observar una sombra y comparar dos mediciones.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";
+  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.remove("hidden");const selectedScenario=$("edit-minigame").value;$("minigame-note").textContent=selectedScenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":selectedScenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":selectedScenario==="day5_sinjar_measurement"?"Escenario 5 · La medida del mundo. Mover el Sol, observar una sombra y comparar dos mediciones.":selectedScenario==="day6_rima21_reveal"?"Escenario 6 · El poema escondido. Retirar el polvo del margen para descubrir la Rima XXI de Bécquer.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";
 }
 
-$("edit-minigame").addEventListener("change",()=>{const scenario=$("edit-minigame").value;$("minigame-note").textContent=scenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":scenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":scenario==="day5_sinjar_measurement"?"Escenario 5 · La medida del mundo. Mover el Sol, observar una sombra y comparar dos mediciones.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";});
+$("edit-minigame").addEventListener("change",()=>{const scenario=$("edit-minigame").value;$("minigame-note").textContent=scenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":scenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":scenario==="day5_sinjar_measurement"?"Escenario 5 · La medida del mundo. Mover el Sol, observar una sombra y comparar dos mediciones.":scenario==="day6_rima21_reveal"?"Escenario 6 · El poema escondido. Retirar el polvo del margen para descubrir la Rima XXI de Bécquer.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";});
 
 function setImagePreview(url){
  const wrap=$("image-preview-wrap"),img=$("image-preview");
@@ -332,6 +385,7 @@ function renderAuthorPreview(story){
   if(scenario==="day3_annotations")resetAnnotationGame(previewGame,true);
   else if(scenario==="day4_gazelle_audit")resetGazelleGame(previewGame,true);
   else if(scenario==="day5_sinjar_measurement")resetSinjarGame(previewGame,true);
+  else if(scenario==="day6_rima21_reveal")resetRima21Game(previewGame,true);
   else previewGame.replaceChildren();
   const previous=editorStories.find(s=>s.day_number===story.day_number-1&&s.is_published&&s.synopsis);
   const wrap=$("preview-synopsis-wrap"),panel=$("preview-synopsis"),toggle=$("preview-synopsis-toggle");
