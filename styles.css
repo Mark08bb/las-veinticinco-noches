@@ -1658,3 +1658,27 @@ body:before {
 .rima21-after{max-width:660px;margin:15px auto 0;padding:13px 16px;text-align:center;color:#6b5737;background:#f0e3c8;border-top:1px solid #c5ad82;font:1rem/1.5 "EB Garamond",Georgia,serif;animation:rima21-line-appear .6s ease both}
 @media(max-width:620px){.rima21-open-book{grid-template-columns:minmax(0,.35fr) minmax(225px,1fr) minmax(0,.35fr);min-height:300px}.rima21-book-page{padding:18px 5px;gap:16px}.rima21-leaf-paper{min-height:300px;padding-left:13px;padding-right:10px}.rima21-poem{font-size:.88rem;inset:45px 7px 18px 13px;gap:10px}.rima21-insert-leaf{padding-left:10px}}
 @media(prefers-reduced-motion:reduce){.rima21-poem,.rima21-poem span,.rima21-dust,.rima21-rub-hint,.rima21-after,.rima21-leaf-paper{animation:none!important;transition:none!important}}
+
+/* Escenario 6 · la hoja cosida: una sola escena, sin atribuciones ni firma */
+.rima21-game{overflow:hidden}
+.rima21-game .game-intro{max-width:680px;margin-inline:auto}
+.rima21-scene{position:relative;width:min(100%,900px);margin:22px auto 16px;line-height:0;border:1px solid #b89a65;padding:5px;background:#ead8b4;box-shadow:0 12px 34px #1a17201f,inset 0 0 0 1px #fff8e9;overflow:hidden}
+.rima21-scene-image{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.rima21-note-text{position:absolute;left:39.2%;top:12%;width:32.7%;height:64%;display:flex;align-items:center;justify-content:center;padding:clamp(8px,2vw,22px);pointer-events:none}
+.rima21-poem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1vw,12px);width:100%;color:#44301e;text-align:center;font:italic clamp(10px,1.35vw,17px)/1.55 "IM Fell English",Georgia,serif;opacity:.13;filter:blur(2.4px);transform:translateY(5px);transition:opacity 1.15s ease,filter 1.15s ease,transform 1.15s ease;text-shadow:0 .4px #72583b}
+.rima21-poem span{display:block;white-space:nowrap;max-width:100%}
+.rima21-poem .rima21-last-line{font-weight:600}
+.rima21-scene.is-lit .rima21-poem{opacity:.94;filter:none;transform:none}
+.rima21-scene.is-lit .rima21-poem span{animation:rima21-line-appear .9s ease both}
+.rima21-scene.is-lit .rima21-poem span:nth-child(2){animation-delay:.2s}
+.rima21-scene.is-lit .rima21-poem span:nth-child(3){animation-delay:.4s}
+.rima21-scene.is-lit .rima21-poem span:nth-child(4){animation-delay:.6s}
+.rima21-lamp-glow{position:absolute;right:4%;top:0;width:25%;height:50%;border-radius:50%;background:radial-gradient(ellipse at 70% 8%,#fff1b66b 0, #f8d88a26 35%,transparent 72%);opacity:.2;pointer-events:none;transition:opacity 1s ease}
+.rima21-scene.is-lit .rima21-lamp-glow{opacity:.9}
+.rima21-reveal-row{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:13px auto 2px}
+.rima21-reveal-row .rima21-reveal{min-height:44px;padding:10px 19px;border:1px solid #987a4d;background:#344b5b;color:#f6e8ca;font:600 1rem "Cormorant Garamond",Georgia,serif;cursor:pointer;box-shadow:0 3px 9px #1b26301c;transition:transform .2s ease,background .2s ease}
+.rima21-reveal-row .rima21-reveal:hover{transform:translateY(-2px);background:#405b6e}
+.rima21-reveal-row .rima21-reveal:disabled{opacity:.75;cursor:default;transform:none}
+.rima21-status{color:#766346;font:italic .92rem "Cormorant Garamond",Georgia,serif}
+@media(max-width:620px){.rima21-scene{padding:3px;margin:16px auto 12px}.rima21-note-text{left:38.7%;top:12%;width:33.5%;height:64%;padding:3px}.rima21-poem{font-size:clamp(7px,1.9vw,11px);gap:clamp(2px,.7vw,5px);line-height:1.45}.rima21-reveal-row{flex-direction:column;gap:7px}}
+@media(prefers-reduced-motion:reduce){.rima21-poem,.rima21-poem span,.rima21-lamp-glow,.rima21-reveal-row .rima21-reveal{animation:none!important;transition:none!important}}
