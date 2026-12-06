@@ -1682,3 +1682,20 @@ body:before {
 .rima21-status{color:#766346;font:italic .92rem "Cormorant Garamond",Georgia,serif}
 @media(max-width:620px){.rima21-scene{padding:3px;margin:16px auto 12px}.rima21-note-text{left:38.7%;top:12%;width:33.5%;height:64%;padding:3px}.rima21-poem{font-size:clamp(7px,1.9vw,11px);gap:clamp(2px,.7vw,5px);line-height:1.45}.rima21-reveal-row{flex-direction:column;gap:7px}}
 @media(prefers-reduced-motion:reduce){.rima21-poem,.rima21-poem span,.rima21-lamp-glow,.rima21-reveal-row .rima21-reveal{animation:none!important;transition:none!important}}
+
+/* Escenario 6 · polvo que se retira al frotar la hoja cosida */
+.rima21-scene{position:relative;width:min(100%,900px);aspect-ratio:3/2;margin:22px auto 16px;padding:5px;border:1px solid #b89a65;background:#e8d5ae;box-shadow:0 14px 36px #100d0b38,inset 0 0 0 1px #fff8e9;overflow:hidden;line-height:0}
+.rima21-scene-image{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);display:block;object-fit:fill}
+.rima21-note-text{position:absolute;z-index:2;left:47%;top:34%;width:30%;height:28%;display:flex;align-items:center;justify-content:center;padding:clamp(5px,1vw,12px);pointer-events:none}
+.rima21-poem{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.8vw,9px);color:#49321f;text-align:center;font:italic clamp(9px,1.3vw,15px)/1.5 "IM Fell English","EB Garamond",Georgia,serif;text-shadow:0 .4px #8e704d;opacity:.97;filter:none;transform:none}
+.rima21-poem span{display:block;white-space:normal;max-width:100%}.rima21-poem .rima21-last-line{font-weight:600}
+.rima21-dust{position:absolute;z-index:3;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);display:block;cursor:crosshair;touch-action:none;transition:opacity .85s ease}
+.rima21-dust.is-cleared{opacity:0!important;pointer-events:none}
+.rima21-rub-hint{position:absolute;z-index:4;left:62%;top:48%;transform:translate(-50%,-50%);padding:7px 12px;border:1px solid #9b7a4e;background:#f2e4c9e8;color:#654a2d;box-shadow:0 2px 9px #3a281c25;font:italic clamp(10px,1.3vw,15px) "Cormorant Garamond",Georgia,serif;white-space:nowrap;pointer-events:none;animation:rima21-hint-pulse 2.2s ease-in-out infinite}
+.rima21-lamp-glow{position:absolute;z-index:1;right:2%;top:0;width:28%;height:48%;border-radius:50%;background:radial-gradient(ellipse at 70% 8%,#fff0b66b 0,#f8d88a26 38%,transparent 73%);opacity:.2;pointer-events:none;transition:opacity 1s ease}
+.rima21-scene.is-lit .rima21-lamp-glow{opacity:.9}
+.rima21-poem span{opacity:0;transform:translateY(4px)}.rima21-poem.is-revealed span{animation:rima21-line-appear .7s ease forwards}.rima21-poem.is-revealed span:nth-child(2){animation-delay:.15s}.rima21-poem.is-revealed span:nth-child(3){animation-delay:.3s}.rima21-poem.is-revealed span:nth-child(4){animation-delay:.45s}
+.rima21-reveal-row{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:12px auto 2px}.rima21-status{color:#766346;font:italic .95rem "Cormorant Garamond",Georgia,serif}.rima21-reset{border:1px solid #987a4d;background:#344b5b;color:#f6e8ca;padding:9px 15px;min-height:40px;font:600 .95rem "Cormorant Garamond",Georgia,serif;cursor:pointer}
+@media(max-width:620px){.rima21-scene{margin:15px auto 12px;padding:3px}.rima21-scene-image{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}.rima21-dust{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}.rima21-note-text{left:46.5%;top:34%;width:31%;height:28%;padding:2px}.rima21-poem{font-size:clamp(7px,1.65vw,10px);gap:2px;line-height:1.35}.rima21-rub-hint{left:62%;top:48%;font-size:9px;padding:4px 6px}.rima21-reveal-row{gap:8px}}
+@media(prefers-reduced-motion:reduce){.rima21-rub-hint,.rima21-dust,.rima21-lamp-glow,.rima21-poem span{animation:none!important;transition:none!important}}
+.rima21-poem span{opacity:1;transform:none}

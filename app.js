@@ -179,9 +179,9 @@ function resetRima21Game(host,enabled){
  const section=document.createElement("section");section.className="annotation-game rima21-game";
  section.innerHTML=`<p class="game-eyebrow">Escenario 6 · El poema escondido</p>
  <h3>Una hoja cosida al manuscrito</h3>
- <p class="game-intro">Entre las páginas hay una hoja pequeña, prendida al pliegue con unos pocos puntos de hilo. Acércala a la luz para leer lo que alguien copió en ella.</p>
- <div class="rima21-scene">
-  <img class="rima21-scene-image" src="./rima21-manuscript.webp" alt="Manuscrito antiguo abierto sobre una mesa, con una pequeña hoja de papel cosida al pliegue y una lámpara encendida al lado">
+ <p class="game-intro">Entre las páginas asoma una hoja prendida al pliegue con hilo. Una fina capa de polvo cubre la tinta. Frota suavemente con el dedo o el ratón para descubrir lo que guarda.</p>
+ <div class="rima21-scene" aria-label="Manuscrito abierto con una hoja cosida entre sus páginas">
+  <img class="rima21-scene-image" src="./rima21-manuscript.webp" alt="Manuscrito iluminado abierto sobre una mesa; una hoja clara está cosida por el borde interior a las páginas, junto a una lámpara de aceite">
   <div class="rima21-note-text" aria-live="polite">
    <div class="rima21-poem">
     <span>¿Qué es poesía?, dices mientras clavas</span>
@@ -190,12 +190,35 @@ function resetRima21Game(host,enabled){
     <span class="rima21-last-line">Poesía... eres tú.</span>
    </div>
   </div>
+  <canvas class="rima21-dust" aria-label="Frota aquí para retirar el polvo de la hoja" role="img"></canvas>
+  <span class="rima21-rub-hint">✧ Frota aquí para desempolvar la tinta ✧</span>
   <span class="rima21-lamp-glow" aria-hidden="true"></span>
  </div>
- <div class="rima21-reveal-row"><button type="button" class="rima21-reveal">Acercar a la lámpara <span aria-hidden="true">✧</span></button><span class="rima21-status" aria-live="polite">La tinta apenas se distingue.</span></div>`;
- const poem=section.querySelector(".rima21-poem"),scene=section.querySelector(".rima21-scene"),button=section.querySelector(".rima21-reveal"),status=section.querySelector(".rima21-status");
- button.addEventListener("click",()=>{scene.classList.add("is-lit");poem.classList.add("is-revealed");button.disabled=true;button.innerHTML='La hoja está a la luz <span aria-hidden="true">✦</span>';status.textContent="La escritura aparece sobre el papel.";});
- host.append(section);
+ <div class="rima21-reveal-row"><span class="rima21-status" aria-live="polite">La escritura apenas se distingue bajo el polvo.</span><button type="button" class="rima21-reset">Volver a cubrir la hoja ↺</button></div>`;
+ const scene=section.querySelector(".rima21-scene"),canvas=section.querySelector(".rima21-dust"),ctx=canvas.getContext("2d"),poem=section.querySelector(".rima21-poem"),hint=section.querySelector(".rima21-rub-hint"),status=section.querySelector(".rima21-status");
+ let drawing=false,finished=false,last=null,strokeCount=0;
+ function makeDust(){
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
+  const sx=rect.width/1536,sy=rect.height/1024;
+  // Polvo asentado sobre la hoja insertada: el polígono sigue sus bordes ligeramente irregulares.
+  ctx.save();ctx.scale(sx,sy);ctx.beginPath();ctx.moveTo(692,277);ctx.lineTo(1204,267);ctx.lineTo(1220,286);ctx.lineTo(1217,690);ctx.lineTo(1202,709);ctx.lineTo(700,713);ctx.lineTo(682,697);ctx.lineTo(682,292);ctx.closePath();ctx.clip();
+  ctx.fillStyle="rgba(180,153,111,.83)";ctx.fillRect(670,255,570,475);
+  // Variación fina: polvo cálido, motas y pequeñas fibras sobre la superficie.
+  for(let i=0;i<6200;i++){const x=682+Math.random()*540,y=265+Math.random()*450,r=Math.random()*1.25+.2;ctx.fillStyle=Math.random()>.5?`rgba(91,67,39,${Math.random()*.16})`:`rgba(255,244,218,${Math.random()*.2})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+  canvas.classList.remove("is-cleared");canvas.style.opacity="1";canvas.style.pointerEvents="auto";
+  finished=false;strokeCount=0;poem.classList.remove("is-revealed");scene.classList.remove("is-lit");hint.hidden=false;status.textContent="La escritura apenas se distingue bajo el polvo.";
+ }
+ function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+ function rub(e){if(!drawing||finished)return;const p=point(e);ctx.save();ctx.globalCompositeOperation="destination-out";ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=Math.max(30,canvas.clientWidth*.055);ctx.beginPath();if(last){ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);}else{ctx.arc(p.x,p.y,ctx.lineWidth/2,0,Math.PI*2);}ctx.stroke();ctx.restore();last=p;strokeCount++;if(strokeCount%8===0)checkProgress();}
+ function checkProgress(){const w=canvas.width,h=canvas.height;const data=ctx.getImageData(0,0,w,h).data;let total=0,clear=0;const sx=w/1536,sy=h/1024;for(let y=Math.floor(270*sy);y<Math.floor(710*sy);y+=8){for(let x=Math.floor(685*sx);x<Math.floor(1220*sx);x+=8){total++;if(data[(y*w+x)*4+3]<35)clear++;}}if(clear/total>.36)revealAll();else if(clear/total>.12)status.textContent="La tinta empieza a aparecer… sigue retirando el polvo.";}
+ function revealAll(){if(finished)return;finished=true;drawing=false;canvas.classList.add("is-cleared");poem.classList.add("is-revealed");scene.classList.add("is-lit");hint.hidden=true;status.textContent="La hoja ha quedado al descubierto.";}
+ canvas.addEventListener("pointerdown",e=>{if(finished)return;drawing=true;last=null;canvas.setPointerCapture?.(e.pointerId);rub(e);});
+ canvas.addEventListener("pointermove",rub);["pointerup","pointercancel","lostpointercapture"].forEach(ev=>canvas.addEventListener(ev,()=>{drawing=false;last=null;}));
+ section.querySelector(".rima21-reset").addEventListener("click",makeDust);
+ host.append(section);requestAnimationFrame(makeDust);if("ResizeObserver" in window){const ro=new ResizeObserver(()=>{if(!drawing&&!finished)makeDust();});ro.observe(scene);}
 }
 
 function resetGazelleGame(host,enabled){
