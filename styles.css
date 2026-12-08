@@ -1699,3 +1699,14 @@ body:before {
 @media(max-width:620px){.rima21-scene{margin:15px auto 12px;padding:3px}.rima21-scene-image{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}.rima21-dust{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}.rima21-note-text{left:46.5%;top:34%;width:31%;height:28%;padding:2px}.rima21-poem{font-size:clamp(7px,1.65vw,10px);gap:2px;line-height:1.35}.rima21-rub-hint{left:62%;top:48%;font-size:9px;padding:4px 6px}.rima21-reveal-row{gap:8px}}
 @media(prefers-reduced-motion:reduce){.rima21-rub-hint,.rima21-dust,.rima21-lamp-glow,.rima21-poem span{animation:none!important;transition:none!important}}
 .rima21-poem span{opacity:1;transform:none}
+
+/* Registro de aperturas: resumen por puerta y actividad reciente */
+.opening-summary{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:12px 0 10px;color:#34435a}
+.opening-summary strong{font-family:Cinzel,serif;font-size:1.05rem}
+.opening-summary span{font-size:.9rem;opacity:.78}
+.opening-counts{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.opening-count{display:inline-flex;padding:5px 9px;border:1px solid rgba(164,132,73,.45);border-radius:3px;background:rgba(201,185,143,.12);font-size:.82rem;color:#34435a}
+.openings-panel h4{margin:12px 0 7px;font-family:Cinzel,serif;font-size:.88rem;color:#34435a}
+.opening-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(164,132,73,.2)}
+.opening-row span{font-size:.88rem;opacity:.8;text-align:right}
+@media(max-width:520px){.opening-row{align-items:flex-start;flex-direction:column;gap:2px}.opening-row span{text-align:left}}
