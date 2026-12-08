@@ -255,9 +255,30 @@ function resetGazelleGame(host,enabled){
  reveal.querySelector(".cabinet-collect").addEventListener("click",()=>{const input=reveal.querySelector(".creature-naming"),base=reveal.querySelector(".creature-name").textContent,name=input.value.trim()||base,key=reveal.dataset.key;if(collected.some(c=>c.key===key)){note.textContent="Esta combinación ya está en el bestiario. ¡Prueba otra especie!";return;}const description=reveal.querySelector(".creature-description").textContent,icon=reveal.dataset.icon;collected.push({key,name,icon,description});const list=section.querySelector(".bestiary-list");list.querySelector(".bestiary-empty")?.remove();const entry=document.createElement("article");entry.className="bestiary-entry";const emblem=document.createElement("span");emblem.textContent=icon;const copy=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p");title.textContent=name;desc.textContent=description;copy.append(title,desc);entry.append(emblem,copy);list.append(entry);section.querySelector(".bestiary-count").textContent=`${collected.length} ${collected.length===1?"especie":"especies"}`;reveal.hidden=true;note.textContent=`«${name}». Farid la ha incorporado a su cuaderno de campo.`;Object.keys(selected).forEach(k=>selected[k]=null);section.querySelectorAll(".cabinet-pieces button").forEach(b=>{b.classList.remove("picked");b.setAttribute("aria-pressed","false");});refresh();});
  host.append(section);refresh();
 }
+const openingInFlight=new Set();
+const lastOpeningSent=new Map();
+async function recordStoryOpening(day){
+  if(openingInFlight.has(day))return;
+  const now=Date.now(),last=lastOpeningSent.get(day)||0;
+  if(now-last<1800)return;
+  openingInFlight.add(day);lastOpeningSent.set(day,now);
+  const payload=JSON.stringify({action:"record-opening",day_number:day});
+  try{
+    let lastError=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":PUBLIC_KEY},body:payload});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok||!data.ok)throw new Error(data.error||"No se pudo registrar la apertura.");
+        return;
+      }catch(error){lastError=error;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,450));}
+    }
+    console.warn("No se pudo registrar la apertura:",lastError?.message||lastError);
+  }finally{openingInFlight.delete(day);}
+}
 async function openStory(story, recordOpening=true){
   currentReadingStory=story;
-  if(recordOpening){const {error}=await supabase.from("story_openings").insert({day_number:story.day_number});if(error)console.warn("No se pudo registrar la apertura:",error.message);}
+  if(recordOpening)void recordStoryOpening(story.day_number);
   $("story-day").textContent=`Puerta ${pad(story.day_number)} · ${story.act||"Un relato"}`;
   $("story-title").textContent=story.title;$("story-act").textContent="";
   const copy=$("story-copy");copy.innerHTML=safeStoryHtml(story.body||"Esta puerta ya está abierta, pero Mehmed todavía no ha terminado de copiar su historia.");
@@ -280,8 +301,8 @@ async function openStory(story, recordOpening=true){
   const index=ordered.findIndex(s=>s.day_number===story.day_number);
   const prev=index>0?ordered[index-1]:null,next=index>=0&&index<ordered.length-1?ordered[index+1]:null;
   $("story-prev").disabled=!prev;$("story-next").disabled=!next;
-  $("story-prev").onclick=()=>{if(prev)openStory(prev,false);};
-  $("story-next").onclick=()=>{if(next)openStory(next,false);};
+  $("story-prev").onclick=()=>{if(prev)openStory(prev,true);};
+  $("story-next").onclick=()=>{if(next)openStory(next,true);};
   showModal("story-modal");
 }
 $("previous-synopsis-toggle").addEventListener("click",()=>{
@@ -412,8 +433,17 @@ $("show-openings").addEventListener("click",async()=>{
   const list=$("openings-list");list.textContent="Consultando…";
   try{
     const r=await editorRequest("openings");list.replaceChildren();
-    if(!r.openings.length){list.textContent="Todavía no se ha abierto ninguna puerta.";return;}
-    for(const o of r.openings){const row=document.createElement("div");row.className="opening-row";const day=document.createElement("strong");day.textContent=`Puerta ${pad(o.day_number)}`;const date=document.createElement("span");date.textContent=dateLabel(o.opened_at);row.append(day,date);list.append(row);}
+    if(!r.openings?.length){list.textContent="Todavía no se ha abierto ninguna puerta.";return;}
+    const summary=document.createElement("div");summary.className="opening-summary";
+    const counts=new Map();for(const item of r.openings)counts.set(item.day_number,(counts.get(item.day_number)||0)+1);
+    const total=document.createElement("strong");total.textContent=`${r.openings.length} aperturas registradas`;
+    const days=document.createElement("span");days.textContent=`${counts.size} puertas visitadas`;
+    summary.append(total,days);list.append(summary);
+    const grouped=document.createElement("div");grouped.className="opening-counts";
+    [...counts.entries()].sort((a,b)=>a[0]-b[0]).forEach(([day,count])=>{const badge=document.createElement("span");badge.className="opening-count";badge.textContent=`Puerta ${pad(day)} · ${count}`;grouped.append(badge);});
+    list.append(grouped);
+    const heading=document.createElement("h4");heading.textContent="Actividad reciente";list.append(heading);
+    for(const o of r.openings){const row=document.createElement("div");row.className="opening-row";const day=document.createElement("strong");day.textContent=`Puerta ${pad(o.day_number)}`;const date=document.createElement("span");const stamp=new Date(o.opened_at);date.textContent=Number.isNaN(stamp.getTime())?"Fecha no disponible":dateLabel(stamp);row.append(day,date);list.append(row);}
   }catch(err){list.textContent=err.message;}
 });
 function logoutEditor(){editorToken="";sessionStorage.removeItem("editor-session");$("editor-workspace").classList.add("hidden");$("editor-login").classList.remove("hidden");$("login-error").textContent="La sesión se ha cerrado.";}
