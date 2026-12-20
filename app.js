@@ -255,30 +255,60 @@ function resetGazelleGame(host,enabled){
  reveal.querySelector(".cabinet-collect").addEventListener("click",()=>{const input=reveal.querySelector(".creature-naming"),base=reveal.querySelector(".creature-name").textContent,name=input.value.trim()||base,key=reveal.dataset.key;if(collected.some(c=>c.key===key)){note.textContent="Esta combinación ya está en el bestiario. ¡Prueba otra especie!";return;}const description=reveal.querySelector(".creature-description").textContent,icon=reveal.dataset.icon;collected.push({key,name,icon,description});const list=section.querySelector(".bestiary-list");list.querySelector(".bestiary-empty")?.remove();const entry=document.createElement("article");entry.className="bestiary-entry";const emblem=document.createElement("span");emblem.textContent=icon;const copy=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p");title.textContent=name;desc.textContent=description;copy.append(title,desc);entry.append(emblem,copy);list.append(entry);section.querySelector(".bestiary-count").textContent=`${collected.length} ${collected.length===1?"especie":"especies"}`;reveal.hidden=true;note.textContent=`«${name}». Farid la ha incorporado a su cuaderno de campo.`;Object.keys(selected).forEach(k=>selected[k]=null);section.querySelectorAll(".cabinet-pieces button").forEach(b=>{b.classList.remove("picked");b.setAttribute("aria-pressed","false");});refresh();});
  host.append(section);refresh();
 }
-const openingInFlight=new Set();
-const lastOpeningSent=new Map();
-async function recordStoryOpening(day){
-  if(openingInFlight.has(day))return;
-  const now=Date.now(),last=lastOpeningSent.get(day)||0;
-  if(now-last<1800)return;
-  openingInFlight.add(day);lastOpeningSent.set(day,now);
-  const payload=JSON.stringify({action:"record-opening",day_number:day});
-  try{
-    let lastError=null;
-    for(let attempt=0;attempt<2;attempt++){
-      try{
-        const response=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":PUBLIC_KEY},body:payload});
-        const data=await response.json().catch(()=>({}));
-        if(!response.ok||!data.ok)throw new Error(data.error||"No se pudo registrar la apertura.");
-        return;
-      }catch(error){lastError=error;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,450));}
-    }
-    console.warn("No se pudo registrar la apertura:",lastError?.message||lastError);
-  }finally{openingInFlight.delete(day);}
+const OPENING_QUEUE_KEY="las-veinticinco-noches:opening-queue:v2";
+let openingFlushPromise=null;
+function openingUuid(){
+  if(globalThis.crypto?.randomUUID)return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+    const r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);
+  });
 }
+function readOpeningQueue(){
+  try{const q=JSON.parse(localStorage.getItem(OPENING_QUEUE_KEY)||"[]");return Array.isArray(q)?q:[];}catch{return [];}
+}
+function writeOpeningQueue(q){
+  try{localStorage.setItem(OPENING_QUEUE_KEY,JSON.stringify(q));}
+  catch(error){console.warn("No se pudo guardar la cola de aperturas:",error);}
+}
+function queueStoryOpening(day){
+  const n=Number(day);
+  if(!Number.isInteger(n)||n<1||n>25)return;
+  const q=readOpeningQueue();
+  q.push({event_id:openingUuid(),day_number:n,created_at:new Date().toISOString()});
+  writeOpeningQueue(q);
+  void flushOpeningQueue();
+}
+async function flushOpeningQueue(){
+  if(openingFlushPromise)return openingFlushPromise;
+  openingFlushPromise=(async()=>{
+    let q=readOpeningQueue();
+    while(q.length){
+      const event=q[0];
+      try{
+        const response=await fetch(FUNCTION_URL,{
+          method:"POST",
+          headers:{"Content-Type":"application/json","apikey":PUBLIC_KEY},
+          body:JSON.stringify({action:"record-opening",day_number:event.day_number,event_id:event.event_id}),
+          keepalive:true
+        });
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok||!data.ok)throw new Error(data.error||`Error HTTP ${response.status}`);
+        q=q.slice(1);writeOpeningQueue(q);
+        document.dispatchEvent(new CustomEvent("opening-recorded",{detail:{day_number:event.day_number,pending:q.length}}));
+      }catch(error){
+        console.warn("Apertura pendiente de sincronización:",error?.message||error);
+        document.dispatchEvent(new CustomEvent("opening-pending",{detail:{pending:q.length,error:error?.message||"Error de conexión"}}));
+        break;
+      }
+    }
+  })().finally(()=>{openingFlushPromise=null;});
+  return openingFlushPromise;
+}
+window.addEventListener("online",()=>void flushOpeningQueue());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")void flushOpeningQueue();});
 async function openStory(story, recordOpening=true){
   currentReadingStory=story;
-  if(recordOpening)void recordStoryOpening(story.day_number);
+  if(recordOpening)queueStoryOpening(story.day_number);
   $("story-day").textContent=`Puerta ${pad(story.day_number)} · ${story.act||"Un relato"}`;
   $("story-title").textContent=story.title;$("story-act").textContent="";
   const copy=$("story-copy");copy.innerHTML=safeStoryHtml(story.body||"Esta puerta ya está abierta, pero Mehmed todavía no ha terminado de copiar su historia.");
