@@ -6,6 +6,7 @@ const supabase = createClient(SUPABASE_URL, PUBLIC_KEY);
 const $ = id => document.getElementById(id);
 let availableStories = [], editorStories = [], selectedDay = 1, currentReadingStory = null, minigameConfigs = {};
 let editorToken = sessionStorage.getItem("editor-session") || "";
+let readerToken = sessionStorage.getItem("reader-session") || "";
 const pad = n => String(n).padStart(2, "0");
 const dateLabel = v => new Intl.DateTimeFormat("es-ES", {dateStyle:"long",timeStyle:"short"}).format(new Date(v));
 const toLocalInput = v => {
@@ -33,7 +34,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideModal("story-mo
 
 async function loadCalendar(){
   try{
-    const {data,error}=await supabase.from("stories").select("day_number,title,act,synopsis,body,image_url,opens_at").order("day_number");
+    const {data,error}=await supabase.from("stories").select("day_number,title,act,synopsis,body,image_url,letter_html,letter_image_url,letter_style,opens_at").order("day_number");
     if(error)throw error; availableStories=data||[];
     const games=await supabase.from("story_minigames").select("day_number,scenario_key,enabled");
     if(!games.error)minigameConfigs=Object.fromEntries((games.data||[]).map(g=>[g.day_number,g]));
@@ -125,6 +126,16 @@ function safeStoryHtml(raw){
 }
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function renderLetter(host,html,imageUrl,style){
+ host.replaceChildren();
+ if(!(String(html||"").trim()||String(imageUrl||"").trim())){host.classList.add("hidden");return;}
+ const card=document.createElement("section");card.className=`personal-letter letter-${["parchment","ivory","midnight"].includes(style)?style:"parchment"}`;
+ const seal=document.createElement("div");seal.className="letter-seal";seal.setAttribute("aria-hidden","true");seal.textContent="❧";card.append(seal);
+ if(imageUrl){const img=document.createElement("img");img.className="personal-letter-image";img.src=imageUrl;img.alt="Imagen adjunta a la carta";img.loading="lazy";img.referrerPolicy="no-referrer";card.append(img);}
+ const content=document.createElement("div");content.className="personal-letter-content";content.innerHTML=safeStoryHtml(html);card.append(content);
+ const foot=document.createElement("div");foot.className="letter-footmark";foot.textContent="✦";card.append(foot);
+ host.append(card);host.classList.remove("hidden");
 }
 function resetAnnotationGame(host, enabled){
  host.replaceChildren(); if(!enabled)return;
@@ -312,6 +323,7 @@ async function openStory(story, recordOpening=true){
   $("story-day").textContent=`Puerta ${pad(story.day_number)} · ${story.act||"Un relato"}`;
   $("story-title").textContent=story.title;$("story-act").textContent="";
   const copy=$("story-copy");copy.innerHTML=safeStoryHtml(story.body||"Esta puerta ya está abierta, pero Mehmed todavía no ha terminado de copiar su historia.");
+  renderLetter($("story-letter"),story.letter_html,story.letter_image_url,story.letter_style);
   const game=minigameConfigs[story.day_number],gameHost=$("story-minigame");
   if(game?.enabled&&game.scenario_key==="day3_annotations")resetAnnotationGame(gameHost,true);
   else if(game?.enabled&&game.scenario_key==="day4_gazelle_audit")resetGazelleGame(gameHost,true);
@@ -381,7 +393,9 @@ function renderEditorDoorList(){
 function fillEditor(){
   const s=editorStories.find(x=>x.day_number===selectedDay);if(!s)return;
   $("edit-title").value=s.title||"";$("edit-act").value=s.act||"";$("edit-synopsis").value=s.synopsis||"";$("edit-body").innerHTML=s.body||"";
-  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";$("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.remove("hidden");const selectedScenario=$("edit-minigame").value;$("minigame-note").textContent=selectedScenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":selectedScenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":selectedScenario==="day5_sinjar_measurement"?"Escenario 5 · La medida del mundo. Mover el Sol, observar una sombra y comparar dos mediciones.":selectedScenario==="day6_rima21_reveal"?"Escenario 6 · El poema escondido. Acercar a la lámpara una hoja cosida entre las páginas.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";
+  $("edit-image").value=s.image_url||"";setImagePreview(s.image_url||"");$("image-file").value="";
+  $("edit-letter").innerHTML=s.letter_html||"";$("edit-letter-style").value=s.letter_style||"parchment";$("edit-letter-image").value=s.letter_image_url||"";setLetterImagePreview(s.letter_image_url||"");$("letter-image-file").value="";
+  $("edit-opens").value=toLocalInput(s.opens_at);$("edit-published").checked=!!s.is_published;$("save-status").textContent="";$("edit-minigame").value=minigameConfigs[selectedDay]?.scenario_key||"";$("minigame-config").classList.remove("hidden");const selectedScenario=$("edit-minigame").value;$("minigame-note").textContent=selectedScenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":selectedScenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":selectedScenario==="day5_sinjar_measurement"?"Escenario 5 · La medida del mundo. Mover el Sol, observar una sombra y comparar dos mediciones.":selectedScenario==="day6_rima21_reveal"?"Escenario 6 · El poema escondido. Acercar a la lámpara una hoja cosida entre las páginas.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";
 }
 
 $("edit-minigame").addEventListener("change",()=>{const scenario=$("edit-minigame").value;$("minigame-note").textContent=scenario==="day3_annotations"?"La página olvidada · Día 3. Reconocer la frase que Mehmed conservó.":scenario==="day4_gazelle_audit"?"Escenario 4 · Fe de erratas. Combinar piezas, descubrir criaturas y crear un bestiario propio.":scenario==="day5_sinjar_measurement"?"Escenario 5 · La medida del mundo. Mover el Sol, observar una sombra y comparar dos mediciones.":scenario==="day6_rima21_reveal"?"Escenario 6 · El poema escondido. Acercar a la lámpara una hoja cosida entre las páginas.":"Puedes asociar un escenario a esta jornada o dejar este campo sin seleccionar.";});
@@ -411,6 +425,14 @@ async function editorUploadImage(file){
  const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"No se pudo subir la imagen.");return data;
 }
 
+document.querySelectorAll(".letter-rich-editor [data-letter-command]").forEach(button=>button.addEventListener("click",()=>{$("edit-letter").focus();document.execCommand(button.dataset.letterCommand,false,null);}));
+$("letter-format-block").addEventListener("change",e=>{$("edit-letter").focus();document.execCommand("formatBlock",false,e.target.value);});
+function setLetterImagePreview(url){const wrap=$("letter-image-preview-wrap"),img=$("letter-image-preview");if(url){img.src=url;wrap.classList.remove("hidden");img.onerror=()=>wrap.classList.add("hidden");}else{img.removeAttribute("src");wrap.classList.add("hidden");}}
+$("edit-letter-image").addEventListener("input",e=>setLetterImagePreview(e.target.value.trim()));
+$("choose-letter-image").addEventListener("click",()=>$("letter-image-file").click());
+$("letter-image-file").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>8*1024*1024){$("save-status").textContent="Usa JPG, PNG, WebP o GIF de hasta 8 MB.";e.target.value="";return;}$("save-status").textContent="Subiendo imagen de la carta…";try{const result=await editorUploadImage(file);$("edit-letter-image").value=result.url;setLetterImagePreview(result.url);$("save-status").textContent="Imagen de la carta subida. Guarda los cambios para vincularla.";}catch(err){$("save-status").textContent=err.message;e.target.value="";}});
+$("remove-letter-image").addEventListener("click",()=>{$("edit-letter-image").value="";$("letter-image-file").value="";setLetterImagePreview("");});
+
 document.querySelectorAll(".rich-toolbar [data-command]").forEach(button=>{
  button.addEventListener("click",()=>{
   $("edit-body").focus();
@@ -428,6 +450,7 @@ function renderAuthorPreview(story){
   $("preview-act").textContent=story.act||"";
   const copy=$("preview-copy");copy.innerHTML=safeStoryHtml(story.body||"<p>El relato aparecerá aquí cuando comiences a escribirlo…</p>");
   if(story.image_url){const img=document.createElement("img");img.src=story.image_url;img.alt="Ilustración del relato";img.loading="lazy";copy.prepend(img);}
+  renderLetter($("preview-letter"),story.letter_html,story.letter_image_url,story.letter_style);
   const previewGame=$("preview-minigame"),scenario=$("edit-minigame").value;
   if(scenario==="day3_annotations")resetAnnotationGame(previewGame,true);
   else if(scenario==="day4_gazelle_audit")resetGazelleGame(previewGame,true);
@@ -443,7 +466,7 @@ $("preview-prev").addEventListener("click",()=>{if(previewIndex>0)renderAuthorPr
 $("preview-next").addEventListener("click",()=>{if(previewIndex<previewStories.length-1)renderAuthorPreview(previewStories[++previewIndex]);});
 $("preview-synopsis-toggle").addEventListener("click",()=>{const p=$("preview-synopsis"),b=$("preview-synopsis-toggle"),open=p.classList.contains("hidden");p.classList.toggle("hidden",!open);b.setAttribute("aria-expanded",String(open));});
 $("reader-preview-button").addEventListener("click",()=>{
-  const current={day_number:selectedDay,title:$("edit-title").value.trim()||"Una historia de Mehmed",act:$("edit-act").value.trim(),body:$("edit-body").innerHTML,image_url:$("edit-image").value.trim()};
+  const current={day_number:selectedDay,title:$("edit-title").value.trim()||"Una historia de Mehmed",act:$("edit-act").value.trim(),body:$("edit-body").innerHTML,image_url:$("edit-image").value.trim(),letter_html:$("edit-letter").innerHTML,letter_image_url:$("edit-letter-image").value.trim(),letter_style:$("edit-letter-style").value};
   previewStories=editorStories.filter(s=>s.is_published&&s.title&&s.body).filter(s=>s.day_number!==selectedDay).concat([current]).sort((a,b)=>a.day_number-b.day_number);
   previewIndex=previewStories.findIndex(s=>s.day_number===selectedDay);renderAuthorPreview(previewStories[previewIndex]);showModal("reader-preview-modal");
 });
@@ -452,7 +475,7 @@ $("story-form").addEventListener("submit",async e=>{
   e.preventDefault();$("save-status").textContent="Guardando…";
   try{
     const opensAt=localInputToIso($("edit-opens").value);
-    const r=await editorRequest("save",{day_number:selectedDay,title:$("edit-title").value,act:$("edit-act").value,synopsis:$("edit-synopsis").value,body:$("edit-body").innerHTML,image_url:$("edit-image").value||null,opens_at:opensAt,is_published:$("edit-published").checked});
+    const r=await editorRequest("save",{day_number:selectedDay,title:$("edit-title").value,act:$("edit-act").value,synopsis:$("edit-synopsis").value,body:$("edit-body").innerHTML,image_url:$("edit-image").value||null,letter_html:$("edit-letter").innerHTML,letter_image_url:$("edit-letter-image").value||null,letter_style:$("edit-letter-style").value,opens_at:opensAt,is_published:$("edit-published").checked});
     editorStories=editorStories.map(s=>s.day_number===selectedDay?r.story:s);renderEditorDoorList();
     {const scenario=$("edit-minigame").value;await editorRequest("save-minigame",{day_number:selectedDay,scenario_key:scenario,enabled:!!scenario});if(scenario)minigameConfigs[selectedDay]={day_number:selectedDay,scenario_key:scenario,enabled:true};else delete minigameConfigs[selectedDay];}
     $("save-status").textContent="La puerta se ha guardado correctamente.";await loadCalendar();
@@ -478,4 +501,15 @@ $("show-openings").addEventListener("click",async()=>{
 });
 function logoutEditor(){editorToken="";sessionStorage.removeItem("editor-session");$("editor-workspace").classList.add("hidden");$("editor-login").classList.remove("hidden");$("login-error").textContent="La sesión se ha cerrado.";}
 $("editor-logout").addEventListener("click",logoutEditor);
-loadCalendar();
+async function unlockReader(){
+  $("reader-gate").classList.add("hidden");document.body.classList.remove("reader-locked");
+  await loadCalendar();
+}
+$("reader-login-form").addEventListener("submit",async e=>{
+  e.preventDefault();const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;$("reader-login-error").textContent="Comprobando la clave…";
+  try{const res=await fetch(FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":PUBLIC_KEY},body:JSON.stringify({action:"reader-login",key:$("reader-password").value})});const data=await res.json().catch(()=>({}));if(!res.ok||!data.token)throw new Error(data.error||"La clave no es correcta.");readerToken=data.token;sessionStorage.setItem("reader-session",readerToken);$("reader-password").value="";$("reader-login-error").textContent="";await unlockReader();}
+  catch(err){$("reader-login-error").textContent=err.message;}
+  finally{button.disabled=false;}
+});
+function readerSessionIsValid(token){try{const part=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");const payload=JSON.parse(atob(part+"=".repeat((4-part.length%4)%4)));return payload.role==="reader"&&Number(payload.exp)>Math.floor(Date.now()/1000);}catch{return false;}}
+if(readerSessionIsValid(readerToken)){unlockReader();}else{readerToken="";sessionStorage.removeItem("reader-session");$("reader-gate").classList.remove("hidden");document.body.classList.add("reader-locked");}

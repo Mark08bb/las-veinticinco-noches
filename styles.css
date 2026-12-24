@@ -1710,3 +1710,46 @@ body:before {
 .opening-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(164,132,73,.2)}
 .opening-row span{font-size:.88rem;opacity:.8;text-align:right}
 @media(max-width:520px){.opening-row{align-items:flex-start;flex-direction:column;gap:2px}.opening-row span{text-align:left}}
+
+/* Acceso privado de lectura */
+.reader-locked{overflow:hidden}
+.reader-locked .page-shell,.reader-locked .sky-glow,.reader-locked .tile-border{visibility:hidden}
+.reader-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 34%,#203b58 0,#0a1729 52%,#030812 100%);}
+.reader-gate:before,.reader-gate:after{content:"";position:absolute;inset:15px;border:1px solid #b99a5c55;pointer-events:none}
+.reader-gate:after{inset:22px;border:1px solid #b99a5c22}
+.reader-gate-card{position:relative;width:min(440px,100%);padding:38px clamp(24px,6vw,48px) 30px;text-align:center;color:#e9dfc9;background:radial-gradient(ellipse at 50% 0,#fff9e9,#e8d9b8 72%);border:1px solid #c9a45e;box-shadow:0 25px 90px #0009,0 0 0 5px #bfa36a20;color:#283247}
+.reader-gate-seal{width:64px;height:64px;display:grid;place-items:center;margin:0 auto 17px;border:1px solid #a8894e;border-radius:50%;font:2.1rem "Amiri",serif;color:#987b47}
+.reader-gate-card .eyebrow{margin:0 0 8px;color:#8b6b38}
+.reader-gate-card h2{margin:0 0 12px;font:600 clamp(2rem,7vw,2.7rem) "Cormorant Garamond",serif;color:#1b2c45}
+.reader-gate-card>p:not(.eyebrow){font:1.16rem/1.45 "EB Garamond",serif;color:#625844;margin:0 0 22px}
+.reader-gate-card form{display:grid;gap:12px;text-align:left}
+.reader-gate-card label{font:600 .78rem Cinzel,serif;letter-spacing:.08em;color:#645438}
+.reader-gate-card input{text-align:center;font:1.3rem Cinzel,serif;letter-spacing:.3em;padding:13px}
+.reader-gate-card .gold-button{width:100%;margin-top:5px}
+.reader-gate-card .form-error{margin:0;text-align:center;min-height:1.2em}
+.reader-gate-flourish{display:block;margin-top:18px;color:#a78a54;font-size:1.6rem}
+
+/* Carta personal adjunta al relato */
+.letter-editor-panel{display:grid;gap:12px;padding:18px;background:linear-gradient(135deg,#eee4ce,#e2d2b0);border:1px solid #b99a68;box-shadow:inset 0 0 0 3px #fff5e0}
+.letter-editor-heading{display:flex;align-items:center;gap:13px;padding-bottom:12px;border-bottom:1px solid #c7b38a}
+.letter-editor-heading>span{width:42px;height:42px;display:grid;place-items:center;border:1px solid #a88a52;border-radius:50%;font-size:1.4rem;color:#80643b}
+.letter-editor-heading h3{margin:0;color:#2e3b50;font:600 1.3rem "Cormorant Garamond",serif}
+.letter-editor-heading p{margin:2px 0 0;color:#77684e;font-size:.95rem}
+.letter-writing-area{min-height:250px;font-family:"IM Fell English",serif;font-size:1.13rem;line-height:1.65;background:#fbf4e4}
+.letter-image-field{padding-top:8px;border-top:1px solid #c7b38a}
+.story-letter-host{margin:34px auto 28px;max-width:760px}
+.personal-letter{position:relative;overflow:hidden;padding:clamp(28px,5vw,54px) clamp(22px,6vw,64px) 30px;border:1px solid #b69a66;box-shadow:0 12px 30px #34281720,inset 0 0 0 5px #fff7e5a8,inset 0 0 30px #8a6c3817;color:#332d27}
+.personal-letter:before{content:"";position:absolute;inset:12px;border:1px solid #a78a5a66;pointer-events:none}
+.personal-letter.letter-parchment{background-color:#eadbb9;background-image:radial-gradient(ellipse at 50% 15%,#fff8e9 0,#efe3c9 58%,#dfcba4 100%),repeating-linear-gradient(0deg,#80663a0a 0 1px,transparent 1px 5px);}
+.personal-letter.letter-ivory{background-color:#f6f0df;background-image:linear-gradient(135deg,#fffdf5,#eee6d4);border-color:#c8b994}
+.personal-letter.letter-midnight{background-color:#e4e6df;background-image:linear-gradient(135deg,#eef0e9,#d7dedb);border-color:#667b83;color:#263c49}
+.letter-seal{text-align:center;color:#9b7c48;font-size:1.8rem;line-height:1;margin:0 0 22px}
+.personal-letter-image{position:relative;display:block;max-width:min(100%,520px);max-height:520px;object-fit:contain;margin:0 auto 26px;border:7px solid #f5ecd8;box-shadow:0 5px 18px #33261133}
+.personal-letter-content{position:relative;z-index:1;font:1.22rem/1.75 "IM Fell English","EB Garamond",serif;white-space:normal;overflow-wrap:anywhere}
+.personal-letter-content p{margin:0 0 .85em;text-indent:1.5em}
+.personal-letter-content p:first-child{text-indent:0}
+.personal-letter-content h2,.personal-letter-content h3{text-align:center;color:#6d5632;font-family:"Cormorant Garamond",serif;margin:1.1em 0 .7em}
+.personal-letter-content blockquote{margin:1em 1.2em;padding-left:1em;border-left:2px solid #b89a62;font-style:italic}
+.letter-midnight .personal-letter-content h2,.letter-midnight .personal-letter-content h3{color:#345568}
+.letter-footmark{position:relative;text-align:center;margin-top:24px;color:#a18450;font-size:1.35rem}
+@media(max-width:640px){.reader-gate-card{padding:30px 22px}.personal-letter{padding:28px 22px 24px}.personal-letter-content{font-size:1.1rem;line-height:1.62}.letter-editor-panel{padding:13px}}
