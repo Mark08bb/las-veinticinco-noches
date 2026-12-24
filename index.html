@@ -8,7 +8,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;500;600;700&family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+SC:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css"><title>Las veinticinco noches</title>
 </head>
-<body>
+<body class="reader-locked">
+<div id="reader-gate" class="reader-gate" role="dialog" aria-modal="true" aria-labelledby="reader-gate-title">
+  <div class="reader-gate-card">
+    <div class="reader-gate-seal" aria-hidden="true">م</div>
+    <p class="eyebrow">Un manuscrito reservado</p>
+    <h2 id="reader-gate-title">Las veinticinco noches</h2>
+    <p>Antes de abrir el baúl, introduce la clave que te permitirá entrar en estas páginas.</p>
+    <form id="reader-login-form">
+      <label for="reader-password">Clave de lectura</label>
+      <input id="reader-password" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required>
+      <button class="gold-button" type="submit">Entrar al manuscrito <span>✧</span></button>
+      <p id="reader-login-error" class="form-error" role="alert"></p>
+    </form>
+    <span class="reader-gate-flourish" aria-hidden="true">❧</span>
+  </div>
+</div>
 <div class="sky-glow" aria-hidden="true"></div>
 <div class="tile-border tile-border-left" aria-hidden="true"></div><div class="tile-border tile-border-right" aria-hidden="true"></div>
 <main class="page-shell">
@@ -53,7 +68,7 @@
       <button class="synopsis-toggle" id="previous-synopsis-toggle" type="button" aria-expanded="false">☷ Sinopsis del día anterior</button>
       <aside class="previous-synopsis hidden" id="previous-synopsis" aria-live="polite"></aside>
     </div>
-    <div class="story-divider">❧</div><div class="story-copy" id="story-copy"></div><div id="story-minigame"></div><p class="story-endmark">✦</p>
+    <div class="story-divider">❧</div><div class="story-copy" id="story-copy"></div><div id="story-letter" class="story-letter-host hidden"></div><div id="story-minigame"></div><p class="story-endmark">✦</p>
   </article>
 </div>
 
@@ -111,6 +126,26 @@
             <div class="image-upload-actions"><button id="choose-image" class="quiet-button" type="button">＋ Adjuntar imagen desde el ordenador</button><input id="image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><span class="field-note">JPG, PNG, WebP o GIF · máximo 8 MB</span></div>
             <div id="image-preview-wrap" class="image-preview-wrap hidden"><img id="image-preview" alt="Vista previa de la imagen adjunta"><button id="remove-image" class="quiet-button" type="button">Quitar imagen</button></div>
           </div>
+          <section class="letter-editor-panel" id="letter-editor-panel">
+            <div class="letter-editor-heading"><span aria-hidden="true">✉</span><div><h3>Carta adjunta</h3><p>Una pieza independiente que aparecerá debajo del relato. Ideal para la carta del día 25.</p></div></div>
+            <label for="edit-letter-style">Apariencia del manuscrito</label>
+            <select id="edit-letter-style"><option value="parchment">Papel antiguo · manuscrito</option><option value="ivory">Marfil · carta íntima</option><option value="midnight">Tinta azul · correspondencia</option></select>
+            <div class="rich-editor letter-rich-editor">
+              <div class="rich-toolbar" role="toolbar" aria-label="Formato de la carta">
+                <button type="button" data-letter-command="bold" title="Negrita"><b>B</b></button><button type="button" data-letter-command="italic" title="Cursiva"><i>I</i></button><button type="button" data-letter-command="underline" title="Subrayado"><u>U</u></button><span class="toolbar-separator"></span>
+                <select id="letter-format-block" aria-label="Estilo de párrafo"><option value="P">Párrafo</option><option value="H2">Título</option><option value="H3">Subtítulo</option><option value="BLOCKQUOTE">Cita</option></select>
+                <button type="button" data-letter-command="justifyLeft" title="Alinear a la izquierda">⇤</button><button type="button" data-letter-command="justifyCenter" title="Centrar">↔</button><button type="button" data-letter-command="removeFormat" title="Quitar formato">Tx</button>
+              </div>
+              <div id="edit-letter" class="rich-writing-area letter-writing-area" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Escribe aquí tu carta…"></div>
+            </div>
+            <div class="image-upload-field letter-image-field">
+              <label for="edit-letter-image">Imagen opcional para la carta <span class="field-note">Puedes adjuntar una fotografía, un sello o una imagen de tu manuscrito.</span></label>
+              <input id="edit-letter-image" type="url" placeholder="https://…">
+              <div class="image-upload-actions"><button id="choose-letter-image" class="quiet-button" type="button">＋ Adjuntar imagen a la carta</button><input id="letter-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><span class="field-note">JPG, PNG, WebP o GIF · máximo 8 MB</span></div>
+              <div id="letter-image-preview-wrap" class="image-preview-wrap hidden"><img id="letter-image-preview" alt="Vista previa de la imagen de la carta"><button id="remove-letter-image" class="quiet-button" type="button">Quitar imagen</button></div>
+            </div>
+            <p class="field-note">La carta se muestra después del relato y antes del recurso interactivo. Si dejas el contenido vacío, no aparecerá.</p>
+          </section>
           <section class="publishing-box minigame-config" id="minigame-config"><h3>✥ Recurso interactivo</h3><p>Elige si esta jornada incluye una pequeña experiencia vinculada al relato. Este selector está disponible en las 25 jornadas; puedes elegir un escenario o dejarlo sin minijuego.</p><label for="edit-minigame">Minijuego<select id="edit-minigame"><option value="">Sin minijuego</option><option value="day3_annotations">Escenario 3 · La página olvidada</option><option value="day4_gazelle_audit">Escenario 4 · Fe de erratas</option><option value="day5_sinjar_measurement">Escenario 5 · La medida del mundo</option><option value="day6_rima21_reveal">Escenario 6 · El poema escondido</option></select></label><p class="field-note" id="minigame-note">El escenario del día 3 presenta tres anotaciones manuscritas y pide reconocer la frase que Mehmed conservó.</p></section>
           <div class="publishing-box"><div class="form-grid"><label>Fecha y hora de apertura<input id="edit-opens" type="datetime-local" step="60" aria-describedby="opens-help"></label>
           <label class="check-label"><input id="edit-published" type="checkbox"> Publicar cuando llegue la fecha indicada</label></div>
@@ -130,7 +165,7 @@
     <button class="modal-close" type="button" data-close="reader-preview-modal" aria-label="Cerrar">×</button>
     <p class="story-day" id="preview-day"></p><h2 id="reader-preview-title"></h2><p class="story-act" id="preview-act"></p>
     <div class="previous-synopsis-wrap hidden" id="preview-synopsis-wrap"><button class="synopsis-toggle" id="preview-synopsis-toggle" type="button" aria-expanded="false">☷ Sinopsis del día anterior</button><aside class="previous-synopsis hidden" id="preview-synopsis"></aside></div>
-    <div class="story-divider">❧</div><div class="story-copy" id="preview-copy"></div><div id="preview-minigame"></div><p class="story-endmark">✦</p>
+    <div class="story-divider">❧</div><div class="story-copy" id="preview-copy"></div><div id="preview-letter" class="story-letter-host hidden"></div><div id="preview-minigame"></div><p class="story-endmark">✦</p>
   </article>
 </div>
 <script type="module" src="./app.js"></script>
